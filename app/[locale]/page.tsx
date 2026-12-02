@@ -245,12 +245,16 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
       <DealerJsonLd dealer={dealer} />
 
       {/* ── HERO + IZDVOJENA PONUDA flex wrapper ─────────────────────────────── */}
-      {/* On mobile the flex order swaps them: featured first, hero second.    */}
-      {/* On sm+ the featured block is sm:hidden so only hero renders (order-1). */}
+      {/* Below 768px (mobile), the promotional hero block is completely hidden  */}
+      {/* without leaving empty space; only Izdvojena ponuda renders above       */}
+      {/* carVertical. From 768px (md+) upward, the existing hero layout shows.  */}
       <div className="flex flex-col">
 
-      {/* ── HERO — appears second on mobile (order-2), first on sm+ ─────────── */}
-      <section className="relative order-2 overflow-hidden bg-white pt-[calc(4rem+env(safe-area-inset-top))] pb-9 min-[390px]:pb-10 sm:order-1 sm:pt-24 sm:pb-0 lg:pt-32">
+      {/* ── HERO — hidden below 768px; desktop/tablet layout preserved on md+ ── */}
+      <section
+        data-testid="homepage-hero-promo-section"
+        className="relative order-2 hidden overflow-hidden bg-white pt-[calc(4rem+env(safe-area-inset-top))] pb-9 min-[390px]:pb-10 sm:order-1 sm:pt-24 sm:pb-0 md:block lg:pt-32"
+      >
         <HeroParallaxImage />
         {/* Soft white wash keeps the hero image subtle behind glass surfaces. */}
         <div className="absolute inset-0 bg-white/66 sm:bg-white/78" />
@@ -258,8 +262,11 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
 
         <div className="relative mx-auto grid max-w-7xl gap-3 px-3 min-[390px]:gap-4 min-[390px]:px-4 sm:gap-10 sm:px-6 sm:pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-10 xl:gap-14 lg:pb-24">
 
-          {/* ── Text card ── */}
-          <div className="flex flex-col justify-center rounded-2xl border border-white/60 bg-white/82 p-3.5 shadow-[0_8px_28px_rgba(15,15,20,0.07)] backdrop-blur-md min-[390px]:p-4 sm:rounded-[32px] sm:border-white/70 sm:bg-white/72 sm:p-7 sm:shadow-[0_24px_70px_rgba(15,15,20,0.08)] lg:p-8">
+          {/* ── Text card (promotional block hidden < 768px) ── */}
+          <div
+            data-testid="homepage-hero-promo-card"
+            className="hidden flex-col justify-center rounded-2xl border border-white/60 bg-white/82 p-3.5 shadow-[0_8px_28px_rgba(15,15,20,0.07)] backdrop-blur-md min-[390px]:p-4 sm:rounded-[32px] sm:border-white/70 sm:bg-white/72 sm:p-7 sm:shadow-[0_24px_70px_rgba(15,15,20,0.08)] md:flex lg:p-8"
+          >
 
             {/* Eyebrow — 32px gap to headline on desktop */}
             <Reveal delay={80} className="mb-4 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.11em] text-[var(--accent-dark)] min-[390px]:px-3 min-[390px]:text-[10px] sm:mb-8 sm:gap-2 sm:px-4 sm:py-2 sm:text-[11px]">
@@ -346,9 +353,9 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
           </div>
 
           {/* ── Featured vehicle card ── */}
-          {/* hidden on mobile — the sm:hidden section below owns that slot with a proper heading */}
+          {/* hidden below 768px — the md:hidden section below owns that slot with a proper heading */}
           {heroVehicle && (
-            <Reveal delay={260} className="hidden sm:block">
+            <Reveal delay={260} className="hidden md:block">
               <HeroVehicleCard
                 vehicle={heroVehicle}
                 locale={currentLocale}
@@ -362,9 +369,9 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
         </div>
       </section>
 
-      {/* ── IZDVOJENA PONUDA — appears first on mobile (order-1), hidden on sm+ */}
-      {heroVehicle && (
-        <section className="order-1 bg-[var(--color-bg)] pt-[calc(5.45rem+env(safe-area-inset-top))] min-[390px]:pt-[calc(5.75rem+env(safe-area-inset-top))] pb-4 sm:hidden">
+      {/* ── IZDVOJENA PONUDA — appears on mobile (< 768px), hidden on md+ ────── */}
+      {heroVehicle ? (
+        <section className="order-1 bg-[var(--color-bg)] pt-[calc(5.45rem+env(safe-area-inset-top))] min-[390px]:pt-[calc(5.75rem+env(safe-area-inset-top))] pb-4 md:hidden">
           <div className="mx-auto max-w-7xl px-4">
             <div className="mb-7 min-[390px]:mb-8">
               <Reveal>
@@ -383,6 +390,8 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
             </Reveal>
           </div>
         </section>
+      ) : (
+        <div className="pt-[calc(4rem+env(safe-area-inset-top))] md:hidden" aria-hidden="true" />
       )}
 
       </div>{/* end hero + izdvojena ponuda flex wrapper */}
