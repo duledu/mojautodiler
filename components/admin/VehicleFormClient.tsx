@@ -14,6 +14,7 @@ import { EQUIPMENT_PRESETS, SAFETY_PRESETS, CONDITION_PRESETS } from '@/data/equ
 import SortableImageGrid from '@/components/admin/SortableImageGrid';
 import VideoUploadList from '@/components/admin/VideoUploadList';
 import type { ImageSlot, VideoSlot } from '@/components/admin/media-types';
+import { stripInternalVehicleTags } from '@/lib/homepage-order';
 
 // Mirrors lib/r2.ts MAX_VIDEO_TOTAL_BYTES — kept local so this client component
 // never imports lib/r2 (which pulls in server-only AWS SDK packages).
@@ -180,7 +181,6 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
     images: [],
     videos: [],
     status: 'draft' as VehicleStatus,
-    tags: [],
     dealerNotes: '',
     seoSlug: '',
     featured: false,
@@ -191,6 +191,7 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
     contactViber: '',
     contactName: '',
     ...vehicle,
+    tags: stripInternalVehicleTags(vehicle?.tags),
     carVerticalVinMode: vehicle?.carVerticalVinMode ?? 'NO_VIN',
   });
   const selectedDealer = dealers.find((dealer) => dealer.id === form.dealerId) ?? vehicle?.dealer;
@@ -1225,7 +1226,11 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
               <p className="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--color-text)]">
                 <Tag className="h-4 w-4 text-[var(--accent)]" /> Tagovi
               </p>
-              <TagInput label="tag" tags={form.tags || []} onChange={set('tags')} />
+              <TagInput
+                label="tag"
+                tags={stripInternalVehicleTags(form.tags)}
+                onChange={(nextTags) => set('tags')(stripInternalVehicleTags(nextTags))}
+              />
             </div>
 
             {/* Summary */}

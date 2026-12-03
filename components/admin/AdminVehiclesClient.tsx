@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Plus, Search, Filter, Edit2, Trash2, EyeOff, Eye,
-  CheckCircle, Car, ChevronDown, MoreVertical, ArrowUpDown, Star, StarOff, LayoutGrid,
+  CheckCircle, Car, ChevronDown, MoreVertical, ArrowUpDown, Star, StarOff, LayoutGrid, ListOrdered,
 } from 'lucide-react';
+import HomepageOrderPanel from './HomepageOrderPanel';
 
 interface Props {
   readonly vehicles: Vehicle[];
@@ -113,6 +114,7 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
   const pathname = usePathname();
   const locale = pathname.split('/')[1] || 'sr';
   const [vehicles, setVehicles] = useState(initialVehicles);
+  const [activeTab, setActiveTab] = useState<'inventory' | 'homepage-order'>('inventory');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
@@ -239,6 +241,43 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
         </Link>
       </div>
 
+      {/* View Switcher: Inventory List vs Homepage Ordering */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-(--color-border) pb-3">
+        <button
+          type="button"
+          data-testid="admin-tab-inventory"
+          onClick={() => setActiveTab('inventory')}
+          className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
+            activeTab === 'inventory'
+              ? 'bg-(--color-text) text-white shadow-xs'
+              : 'border border-(--color-border) bg-white text-(--color-text-2) hover:border-(--accent-border) hover:text-(--color-text)'
+          }`}
+        >
+          <Car size={15} />
+          Lista vozila ({vehicles.length})
+        </button>
+        <button
+          type="button"
+          data-testid="admin-tab-homepage-order"
+          onClick={() => setActiveTab('homepage-order')}
+          className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
+            activeTab === 'homepage-order'
+              ? 'bg-(--accent) text-white shadow-xs'
+              : 'border border-(--accent-border) bg-(--accent-soft) text-(--accent-dark) hover:bg-(--accent) hover:text-white'
+          }`}
+        >
+          <ListOrdered size={15} />
+          Redosled automobila na početnoj stranici
+        </button>
+      </div>
+
+      {activeTab === 'homepage-order' ? (
+        <HomepageOrderPanel
+          vehicles={vehicles}
+          onVehiclesUpdated={(updated) => setVehicles(updated)}
+        />
+      ) : (
+      <>
       {/* Filter bar */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -639,6 +678,8 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
             </div>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

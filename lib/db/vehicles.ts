@@ -1,12 +1,21 @@
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { toAppVehicle, toDbVatMode, toDbVehicleStatus } from '@/lib/db/mappers';
+import { toAppVehicle, toAppVehicleStatus, toDbVatMode, toDbVehicleStatus } from '@/lib/db/mappers';
 import {
   computeActiveCategorySilos,
   getAllRegisteredCategorySilos,
   type ActiveCategorySilos,
   type CategoryVehicleCandidate,
 } from '@/lib/seo/silos';
+import {
+  HOMEPAGE_VEHICLE_LIMIT,
+  computeHomepageOrderRevision,
+  extractHomepageSortOrder,
+  sortAllVehiclesForAdminOrder,
+  sortVehiclesForHomepage,
+  validateHomepageOrderPayload,
+  withHomepageSortOrderTag,
+} from '@/lib/homepage-order';
 import type { Vehicle, VehicleStatus } from '@/types/vehicle';
 
 const hasDatabase = () => Boolean(process.env.DATABASE_URL);
@@ -50,37 +59,164 @@ export async function getHeroVehicle(): Promise<Vehicle | null> {
 }
 
 /**
- * Returns vehicles for the "Aktuelna premium selekcija" homepage grid.
- * Uses vehicles explicitly marked showcase=true. Falls back to the newest
- * active vehicles when no vehicles have been added to the showcase yet, so
- * the section is never empty on a fresh install.
+ * Returns active vehicles for the homepage "Polovni automobili" grid.
+ *
+ * Ordering priority (UX-001.1):
+ * 1. If the admin has configured manual homepage ordering (`hp_order:*` tags),
+ *    all AVAILABLE vehicles are ordered via `sortVehiclesForHomepage` so the
+ *    admin's explicit order takes precedence across mobile, tablet, and desktop.
+ *    Newly added vehicles automatically appear at the end of the manual order,
+ *    and inactive/sold/deleted vehicles are skipped automatically.
+ * 2. Otherwise (default order / after reset), falls back to showcase-first then
+ *    newest active vehicles, up to `limit` (default 12).
  */
-export async function getShowcaseVehicles(limit = 4): Promise<Vehicle[]> {
+export async function getShowcaseVehicles(limit = HOMEPAGE_VEHICLE_LIMIT): Promise<Vehicle[]> {
   if (!hasDatabase()) { warnNoDB('getShowcaseVehicles'); return []; }
   try {
-    const showcased = await prisma.vehicle.findMany({
-      where: { status: 'AVAILABLE', showcase: true },
-      orderBy: { createdAt: 'desc' },
-      take: limit,
-      include: { dealer: true },
-    });
-    if (showcased.length > 0) {
-      logFetch('getShowcaseVehicles (showcased)', showcased.length, showcased[0]);
-      return showcased.map(toAppVehicle);
-    }
-    // Fallback: no vehicles explicitly showcased yet — show newest active
-    const rows = await prisma.vehicle.findMany({
+    const activeRows = await prisma.vehicle.findMany({
       where: { status: 'AVAILABLE' },
       orderBy: { createdAt: 'desc' },
-      take: limit,
       include: { dealer: true },
     });
-    logFetch('getShowcaseVehicles (fallback)', rows.length, rows[0]);
-    return rows.map(toAppVehicle);
+    const activeVehicles = activeRows.map(toAppVehicle);
+    const ordered = sortVehiclesForHomepage(activeVehicles, limit);
+    logFetch('getShowcaseVehicles', ordered.length, ordered[0]);
+    return ordered;
   } catch (err) {
     console.warn('[DB] getShowcaseVehicles failed:', err instanceof Error ? err.message : String(err));
     return [];
   }
+}
+
+export class HomepageOrderConflictError extends Error {
+  constructor(message = 'Redosled je u međuvremenu promenio drugi administrator. Osvežite listu i pokušajte ponovo.') {
+    super(message);
+    this.name = 'HomepageOrderConflictError';
+  }
+}
+
+export class HomepageOrderValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'HomepageOrderValidationError';
+  }
+}
+
+/**
+ * Atomically persists the admin-defined homepage vehicle order inside a single
+ * Prisma transaction, preserving all unrelated tags (`cv:with_vin`, etc.).
+ * Supports optimistic concurrency via `expectedRevision`.
+ */
+export async function saveHomepageVehicleOrder(
+  orderedVehicleIds: readonly string[],
+  expectedRevision?: string,
+): Promise<{ vehicles: Vehicle[]; revision: string }> {
+  if (!hasDatabase()) {
+    throw new Error('DATABASE_URL is not configured.');
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const existing = await tx.vehicle.findMany({
+      select: { id: true, status: true, tags: true, createdAt: true, updatedAt: true },
+    });
+
+    const validation = validateHomepageOrderPayload(
+      orderedVehicleIds,
+      existing.map((v) => v.id),
+    );
+    if (!validation.ok) {
+      throw new HomepageOrderValidationError(validation.error);
+    }
+
+    if (expectedRevision) {
+      const currentRevision = computeHomepageOrderRevision(
+        existing.map((v) => ({
+          id: v.id,
+          status: toAppVehicleStatus(v.status),
+          homepageSortOrder: extractHomepageSortOrder(v.tags),
+          createdAt: v.createdAt,
+          updatedAt: v.updatedAt,
+        })),
+      );
+      if (currentRevision !== expectedRevision) {
+        throw new HomepageOrderConflictError();
+      }
+    }
+
+    const orderById = new Map<string, number>();
+    validation.ids.forEach((id, index) => {
+      orderById.set(id, index + 1);
+    });
+
+    for (const row of existing) {
+      const nextOrder = orderById.get(row.id) ?? null;
+      const nextTags = withHomepageSortOrderTag(row.tags, nextOrder);
+      const unchanged =
+        nextTags.length === row.tags.length &&
+        nextTags.every((t, idx) => t === row.tags[idx]);
+      if (!unchanged) {
+        await tx.vehicle.update({
+          where: { id: row.id },
+          data: { tags: nextTags },
+        });
+      }
+    }
+  });
+
+  const all = sortAllVehiclesForAdminOrder(await getAllVehicles());
+  return {
+    vehicles: all,
+    revision: computeHomepageOrderRevision(all),
+  };
+}
+
+/**
+ * Atomically clears all manual homepage sort order tags (`hp_order:*`),
+ * returning the homepage to its default sorting.
+ */
+export async function resetHomepageVehicleOrder(
+  expectedRevision?: string,
+): Promise<{ vehicles: Vehicle[]; revision: string }> {
+  if (!hasDatabase()) {
+    throw new Error('DATABASE_URL is not configured.');
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const existing = await tx.vehicle.findMany({
+      select: { id: true, status: true, tags: true, createdAt: true, updatedAt: true },
+    });
+
+    if (expectedRevision) {
+      const currentRevision = computeHomepageOrderRevision(
+        existing.map((v) => ({
+          id: v.id,
+          status: toAppVehicleStatus(v.status),
+          homepageSortOrder: extractHomepageSortOrder(v.tags),
+          createdAt: v.createdAt,
+          updatedAt: v.updatedAt,
+        })),
+      );
+      if (currentRevision !== expectedRevision) {
+        throw new HomepageOrderConflictError();
+      }
+    }
+
+    for (const row of existing) {
+      const nextTags = withHomepageSortOrderTag(row.tags, null);
+      if (nextTags.length !== row.tags.length) {
+        await tx.vehicle.update({
+          where: { id: row.id },
+          data: { tags: nextTags },
+        });
+      }
+    }
+  });
+
+  const all = sortAllVehiclesForAdminOrder(await getAllVehicles());
+  return {
+    vehicles: all,
+    revision: computeHomepageOrderRevision(all),
+  };
 }
 
 export async function getFeaturedVehicles(limit = 4): Promise<Vehicle[]> {
@@ -495,15 +631,19 @@ export async function createVehicle(input: CreateVehicleInput) {
 export async function updateVehicle(id: string, data: Partial<CreateVehicleInput> & { status?: VehicleStatus }) {
   // Prisma 6: scalar foreign-key fields (dealerId) are not accepted directly in
   // update payloads when a corresponding relation field exists — use nested syntax.
-  const { status, vatMode, featured, onSale, dealerId, carVerticalVinMode, tags: incomingTags, ...rest } = data;
+  const { status, vatMode, featured, onSale, dealerId, carVerticalVinMode, tags: incomingTags, homepageSortOrder: _ignoredOrder, ...rest } = data;
+  void _ignoredOrder;
 
   let tagsToSet: string[] | undefined = incomingTags;
-  if (carVerticalVinMode !== undefined) {
+  if (carVerticalVinMode !== undefined || incomingTags !== undefined) {
     const existing = await prisma.vehicle.findUnique({ where: { id }, select: { tags: true } });
-    const baseTags = (incomingTags ?? existing?.tags ?? []).filter(
-      (t) => t !== 'cv:with_vin' && t !== 'cv:no_vin',
-    );
-    tagsToSet = [...baseTags, carVerticalVinMode === 'WITH_VIN' ? 'cv:with_vin' : 'cv:no_vin'];
+    const existingOrder = extractHomepageSortOrder(existing?.tags);
+    let baseTags = incomingTags ?? existing?.tags ?? [];
+    if (carVerticalVinMode !== undefined) {
+      baseTags = baseTags.filter((t) => t !== 'cv:with_vin' && t !== 'cv:no_vin');
+      baseTags = [...baseTags, carVerticalVinMode === 'WITH_VIN' ? 'cv:with_vin' : 'cv:no_vin'];
+    }
+    tagsToSet = withHomepageSortOrderTag(baseTags, existingOrder);
   }
 
   const dbData = {

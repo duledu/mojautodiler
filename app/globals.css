@@ -132,6 +132,9 @@ h1,h2,h3,h4,h5,h6 {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+@keyframes revealFallback {
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 @keyframes softFloat {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -7px, 0); }
@@ -283,9 +286,13 @@ h1,h2,h3,h4,h5,h6 {
       transform 760ms var(--ease-luxury);
     will-change: opacity, transform;
   }
+  .motion-reveal:not(.is-visible) {
+    animation: revealFallback 0.5s var(--ease-luxury) 1.2s forwards;
+  }
   .motion-reveal.is-visible {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+    animation: none;
     will-change: auto;
   }
   .hero-image-reveal {

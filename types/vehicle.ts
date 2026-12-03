@@ -86,6 +86,7 @@ export interface Vehicle {
   featured?: boolean;   // homepage hero (max 1 at a time)
   showcase?: boolean;   // "Aktuelna premium selekcija" grid (multiple allowed)
   onSale?: boolean;     // "AKCIJA" / "OFERTË" promo badge
+  homepageSortOrder?: number | null; // manual homepage "Polovni automobili" sort position (1-based)
   tags?: string[];
   dealerNotes?: string;
   dealerId?: string;
