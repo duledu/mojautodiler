@@ -1,6 +1,6 @@
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { toAppVehicle, toDbVatMode, toDbVehicleStatus } from '@/lib/db/mappers';
+import { toAppVehicle, toAppVehicleStatus, toDbVatMode, toDbVehicleStatus } from '@/lib/db/mappers';
 import {
   computeActiveCategorySilos,
   getAllRegisteredCategorySilos,
@@ -132,7 +132,7 @@ export async function saveHomepageVehicleOrder(
       const currentRevision = computeHomepageOrderRevision(
         existing.map((v) => ({
           id: v.id,
-          status: v.status,
+          status: toAppVehicleStatus(v.status),
           homepageSortOrder: extractHomepageSortOrder(v.tags),
           createdAt: v.createdAt,
           updatedAt: v.updatedAt,
@@ -190,7 +190,7 @@ export async function resetHomepageVehicleOrder(
       const currentRevision = computeHomepageOrderRevision(
         existing.map((v) => ({
           id: v.id,
-          status: v.status,
+          status: toAppVehicleStatus(v.status),
           homepageSortOrder: extractHomepageSortOrder(v.tags),
           createdAt: v.createdAt,
           updatedAt: v.updatedAt,

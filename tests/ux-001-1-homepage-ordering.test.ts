@@ -173,4 +173,55 @@ describe('UX-001.1 Homepage Vehicle Grid (12) & Admin Ordering', () => {
     assert.ok(gaSrc.includes("process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'"));
     assert.ok(metaSrc.includes("process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'"));
   });
+
+  test('BUG-001 regression: client app statuses and server Prisma raw enums compute identical revision tokens (no false 409)', () => {
+    // Reproduces exact 21-vehicle mixed-status dataset with zero hp_order:* tags
+    const rawPrismaRows = Array.from({ length: 21 }, (_, i) => ({
+      id: `veh-${i + 1}`,
+      status:
+        i < 13 ? 'AVAILABLE' : i < 17 ? 'SOLD' : i < 19 ? 'HIDDEN' : 'RESERVED',
+      homepageSortOrder: null as number | null,
+      createdAt: new Date(Date.UTC(2026, 0, i + 1)),
+    }));
+
+    const appMappedRows = rawPrismaRows.map((r) => ({
+      ...r,
+      status:
+        r.status === 'AVAILABLE'
+          ? 'active'
+          : r.status === 'SOLD'
+            ? 'sold'
+            : r.status === 'HIDDEN'
+              ? 'hidden'
+              : 'draft',
+      createdAt: r.createdAt.toISOString(),
+    }));
+
+    const clientRevision = computeHomepageOrderRevision(appMappedRows);
+    const serverRevision = computeHomepageOrderRevision(rawPrismaRows);
+    assert.equal(
+      clientRevision,
+      serverRevision,
+      'Client (app statuses) and server (Prisma raw enums) MUST produce identical revision tokens',
+    );
+
+    // Real conflict still detected when another admin changes order (e.g. swaps 12th and 13th)
+    const afterAdminA = appMappedRows.map((r, idx) => ({
+      ...r,
+      homepageSortOrder: idx === 11 ? 13 : idx === 12 ? 12 : idx + 1,
+    }));
+    const revAfterAdminA = computeHomepageOrderRevision(afterAdminA);
+    assert.notEqual(
+      clientRevision,
+      revAfterAdminA,
+      'Real concurrent modification by another admin MUST still produce a different revision token',
+    );
+
+    // Consecutive second save using revAfterAdminA matches server state with Prisma enums
+    const serverAfterAdminA = rawPrismaRows.map((r, idx) => ({
+      ...r,
+      homepageSortOrder: idx === 11 ? 13 : idx === 12 ? 12 : idx + 1,
+    }));
+    assert.equal(revAfterAdminA, computeHomepageOrderRevision(serverAfterAdminA));
+  });
 });

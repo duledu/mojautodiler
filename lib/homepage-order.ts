@@ -76,6 +76,30 @@ function toTimestamp(value: string | Date | undefined): number {
 }
 
 /**
+ * Normalizes both Prisma raw enum statuses (`AVAILABLE`, `SOLD`, `HIDDEN`, `RESERVED`)
+ * and app-level statuses (`active`, `sold`, `hidden`, `draft`) into a single canonical
+ * lowercase value so client and server always compute identical ordering and revision tokens.
+ */
+export function normalizeHomepageStatus(status: string): 'active' | 'sold' | 'hidden' | 'draft' {
+  switch (status) {
+    case 'AVAILABLE':
+    case 'active':
+      return 'active';
+    case 'SOLD':
+    case 'sold':
+      return 'sold';
+    case 'HIDDEN':
+    case 'hidden':
+      return 'hidden';
+    case 'RESERVED':
+    case 'draft':
+      return 'draft';
+    default:
+      return 'active';
+  }
+}
+
+/**
  * Deduplicates vehicles by ID and orders them according to UX-001.1 rules:
  * 1. Only active (`active` / `AVAILABLE`) vehicles are eligible for the public homepage.
  * 2. Vehicles with a manual `homepageSortOrder` come first (ascending 1, 2, 3...).
@@ -93,7 +117,7 @@ export function sortVehiclesForHomepage<T extends HomepageSortableVehicle>(
 
   for (const v of vehicles) {
     if (seen.has(v.id)) continue;
-    const isActive = v.status === 'active' || v.status === 'AVAILABLE';
+    const isActive = normalizeHomepageStatus(v.status) === 'active';
     if (!isActive) continue;
     seen.add(v.id);
     active.push(v);
@@ -159,8 +183,8 @@ export function sortAllVehiclesForAdminOrder<T extends HomepageSortableVehicle>(
 
     if (aOrder !== bOrder) return aOrder - bOrder;
 
-    const aActive = a.status === 'active' || a.status === 'AVAILABLE' ? 0 : 1;
-    const bActive = b.status === 'active' || b.status === 'AVAILABLE' ? 0 : 1;
+    const aActive = normalizeHomepageStatus(a.status) === 'active' ? 0 : 1;
+    const bActive = normalizeHomepageStatus(b.status) === 'active' ? 0 : 1;
     if (aActive !== bActive) return aActive - bActive;
 
     const timeDiff = toTimestamp(b.createdAt) - toTimestamp(a.createdAt);
@@ -178,7 +202,7 @@ export function computeHomepageOrderRevision(
 ): string {
   const ordered = sortAllVehiclesForAdminOrder(vehicles);
   return ordered
-    .map((v) => `${v.id}:${v.homepageSortOrder ?? 0}:${v.status}`)
+    .map((v) => `${v.id}:${v.homepageSortOrder ?? 0}:${normalizeHomepageStatus(v.status)}`)
     .join('|');
 }
 

@@ -18,6 +18,9 @@ function r2CustomHostname(): string | null {
 const customR2Host = r2CustomHostname();
 
 const nextConfig: NextConfig = {
+  // Allow local LAN IP access during `next dev` mobile testing (dev-only; no effect in production)
+  allowedDevOrigins: ['192.168.100.234'],
+
   // Prisma client must run in Node.js runtime, not Edge
   serverExternalPackages: ['@prisma/client', 'prisma', 'nodemailer'],
 
@@ -25,6 +28,9 @@ const nextConfig: NextConfig = {
     // Prefer AVIF then WebP — both are served with quality fallback to the
     // original format by the browser's Accept header negotiation.
     formats: ['image/avif', 'image/webp'],
+    // Explicitly allow all quality levels used by OptimizedImage / next/image components
+    // (HeroParallaxImage & VehicleDetail thumbs=65, VehicleCard=75, HeroVehicleCard=80, VehicleDetail main=82).
+    qualities: [65, 75, 80, 82],
     // Controlled responsive widths keep Vercel/Next.js transformation counts low
     // while covering mobile, tablet, desktop cards, gallery, and fullscreen views.
     deviceSizes: [640, 828, 1080, 1280, 1920],
