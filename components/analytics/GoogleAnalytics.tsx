@@ -21,6 +21,7 @@ import { usePathname } from 'next/navigation';
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? '';
 
 function isGaEnabled(): boolean {
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview') return false;
   return Boolean(GA_MEASUREMENT_ID);
 }
 

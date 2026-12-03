@@ -98,6 +98,7 @@ export default function VehicleDetailClient({
   const formRef      = useRef<HTMLDivElement | null>(null);
   const messageRef   = useRef<HTMLTextAreaElement | null>(null);
   const touchStartX  = useRef<number | null>(null);
+  const touchStartY  = useRef<number | null>(null);
   // Frontend duplicate guard — Map<vehicleId:intent, lastFiredMs>
   // Prevents rapid double-taps, browser-synthetic click events, and any render-triggered
   // misfires from reaching the API. 5 s per intent per vehicle per component mount.
@@ -147,14 +148,49 @@ export default function VehicleDetailClient({
   const nextImg = () => setActiveImage((i) => (i + 1) % imageCount);
   const prevImg = () => setActiveImage((i) => (i - 1 + imageCount) % imageCount);
 
+  useEffect(() => {
+    if (!lightboxOpen) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxOpen(false);
+      } else if (event.key === 'ArrowRight' && imageCount > 1) {
+        setActiveImage((i) => (i + 1) % imageCount);
+      } else if (event.key === 'ArrowLeft' && imageCount > 1) {
+        setActiveImage((i) => (i - 1 + imageCount) % imageCount);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [lightboxOpen, imageCount]);
+
   const onTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) {
+      touchStartX.current = null;
+      touchStartY.current = null;
+      return;
+    }
     touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+  const onTouchCancel = () => {
+    touchStartX.current = null;
+    touchStartY.current = null;
   };
   const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
+    if (touchStartX.current === null || touchStartY.current === null) return;
     const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
     touchStartX.current = null;
-    if (Math.abs(dx) < 48) return; // not a swipe
+    touchStartY.current = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return; // not a horizontal swipe
     if (dx < 0) nextImg(); else prevImg();
   };
 
@@ -1450,35 +1486,44 @@ export default function VehicleDetailClient({
       {/* Lightbox */}
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label={vehicle.title}
+          data-testid="vehicle-lightbox"
+          className="fixed inset-0 z-[70] flex h-[100dvh] w-[100dvw] items-center justify-center overflow-hidden overscroll-none bg-black/95 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] animate-fade-in"
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchCancel}
         >
           {/* Image — pointer-events-none so it NEVER intercepts arrow or swipe events */}
           {activeImageUrl ? (
-            <div className="pointer-events-none vehicle-lightbox-image relative max-h-[90vh] max-w-[90vw] overflow-hidden rounded-xl">
+            <div
+              data-testid="lightbox-image-frame"
+              className="pointer-events-none vehicle-lightbox-image relative flex max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-[calc(100dvw-1rem-env(safe-area-inset-left)-env(safe-area-inset-right))] items-center justify-center overflow-hidden rounded-lg sm:rounded-xl lg:max-h-[90vh] lg:max-w-[90vw]"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activeImageUrl}
                 alt={activeVehicleImage?.alt || vehicle.title}
-                className="block max-h-[90vh] max-w-[90vw] object-contain"
+                className="block h-auto max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-auto max-w-[calc(100dvw-1rem-env(safe-area-inset-left)-env(safe-area-inset-right))] select-none object-contain lg:max-h-[90vh] lg:max-w-[90vw]"
               />
               <span className="vehicle-watermark vehicle-watermark-lightbox" aria-hidden="true">MOJAUTODILER</span>
               <span className="vehicle-watermark-pattern" aria-hidden="true" />
             </div>
           ) : (
-            <div className="pointer-events-none h-[60vh] w-[90vw] max-w-4xl overflow-hidden rounded-xl">
+            <div className="pointer-events-none h-[60dvh] w-[90dvw] max-w-4xl overflow-hidden rounded-xl">
               <PremiumVehiclePlaceholder />
             </div>
           )}
 
-          {/* Close — z-20 so it is always above the image div */}
+          {/* Close — z-20 so it is always above the image div and respects safe-area */}
           <button
             type="button"
             suppressHydrationWarning
+            data-testid="lightbox-close"
             onClick={() => setLightboxOpen(false)}
             aria-label={vehicleDetailCopy.galleryClose}
-            className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/35 sm:right-4 sm:top-4"
+            className="touch-manipulation absolute right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70 sm:h-11 sm:w-11 lg:right-4 lg:top-4 lg:border-0 lg:bg-white/20 lg:backdrop-blur-none lg:hover:bg-white/35"
           >
             <X size={20} />
           </button>
@@ -1491,26 +1536,31 @@ export default function VehicleDetailClient({
               <button
                 type="button"
                 suppressHydrationWarning
+                data-testid="lightbox-prev"
                 onClick={prevImg}
                 aria-label={vehicleDetailCopy.previousImage}
-                className="absolute left-2 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/35 sm:left-4"
+                className="touch-manipulation absolute left-[max(0.5rem,env(safe-area-inset-left))] top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65 sm:left-[max(1rem,env(safe-area-inset-left))] sm:h-12 sm:w-12 lg:left-4 lg:h-14 lg:w-14 lg:border-0 lg:bg-white/20 lg:backdrop-blur-none lg:hover:bg-white/35"
               >
-                <ChevronLeft size={26} />
+                <ChevronLeft size={24} className="lg:h-[26px] lg:w-[26px]" />
               </button>
               <button
                 type="button"
                 suppressHydrationWarning
+                data-testid="lightbox-next"
                 onClick={nextImg}
                 aria-label={vehicleDetailCopy.nextImage}
-                className="absolute right-2 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/35 sm:right-4"
+                className="touch-manipulation absolute right-[max(0.5rem,env(safe-area-inset-right))] top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65 sm:right-[max(1rem,env(safe-area-inset-right))] sm:h-12 sm:w-12 lg:right-4 lg:h-14 lg:w-14 lg:border-0 lg:bg-white/20 lg:backdrop-blur-none lg:hover:bg-white/35"
               >
-                <ChevronRight size={26} />
+                <ChevronRight size={24} className="lg:h-[26px] lg:w-[26px]" />
               </button>
             </>
           )}
 
           {/* Counter */}
-          <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-sm text-white/80">
+          <div
+            data-testid="lightbox-counter"
+            className="pointer-events-none absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm sm:text-sm lg:bottom-4 lg:bg-black/50 lg:font-normal lg:text-white/80 lg:backdrop-blur-none"
+          >
             {activeImage + 1} / {imageCount}
           </div>
         </div>

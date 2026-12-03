@@ -19,7 +19,9 @@ export const META_PIXEL_ID =
   process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '1312301523740484';
 
 // Set NEXT_PUBLIC_META_PIXEL_DISABLED=true in staging/preview to silence events.
+// Also automatically disabled on Vercel Preview deployments so preview testing never contaminates production analytics.
 export function isPixelEnabled(): boolean {
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview') return false;
   return process.env.NEXT_PUBLIC_META_PIXEL_DISABLED !== 'true';
 }
 

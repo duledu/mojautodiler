@@ -20,6 +20,7 @@ import type {
 } from '@prisma/client';
 import type { Dealer, DealerStatus, Vehicle, VehicleStatus, VatMode } from '@/types/vehicle';
 import { sanitizeImageUrl } from '@/lib/utils';
+import { extractHomepageSortOrder } from '@/lib/homepage-order';
 import type { Lead as AppLead, LeadStatus as AppLeadStatus, LeadIntent, PreferredContactChannel } from '@/types/lead';
 
 // ─── Vehicle status ────────────────────────────────────────────────────────────
@@ -183,6 +184,7 @@ export function toAppVehicle(
     featured:      v.featured,
     showcase:      v.showcase,
     onSale:        v.onSale,
+    homepageSortOrder: extractHomepageSortOrder(v.tags),
     tags:          v.tags,
     dealerId:      v.dealerId ?? undefined,
     dealer:        v.dealer ? toAppDealer(v.dealer) : undefined,

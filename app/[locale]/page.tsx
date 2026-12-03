@@ -236,7 +236,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
   const [dealer, heroVehicle, featuredVehicles] = await Promise.all([
     getDealerSettings(),
     getHeroVehicle(),
-    getShowcaseVehicles(8),
+    getShowcaseVehicles(12),
   ]);
   const darkTitleParts = copy.darkTitle.split(copy.darkAccent);
 
@@ -437,13 +437,30 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
             </nav>
 
             {featuredVehicles.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
-                {featuredVehicles.map((vehicle, index) => (
-                  <Reveal key={vehicle.id} delay={index * 85}>
-                    <VehicleCard vehicle={vehicle} locale={currentLocale} t={t} />
-                  </Reveal>
-                ))}
-              </div>
+              <>
+                <div
+                  data-testid="homepage-vehicles-grid"
+                  className="grid grid-cols-2 gap-2.5 min-[390px]:gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-4"
+                >
+                  {featuredVehicles.map((vehicle, index) => (
+                    <Reveal key={vehicle.id} delay={index * 85} className="h-full min-w-0">
+                      <VehicleCard vehicle={vehicle} locale={currentLocale} t={t} mobileCompact />
+                    </Reveal>
+                  ))}
+                </div>
+                <div
+                  data-testid="homepage-vehicles-bottom-cta"
+                  className="mt-7 flex justify-center sm:mt-10"
+                >
+                  <Link
+                    href={`/${currentLocale}/inventory`}
+                    className="inline-flex items-center gap-2 text-sm font-bold text-[var(--accent-dark)] transition hover:text-[var(--accent)]"
+                  >
+                    {copy.viewAll}
+                    <ArrowRight size={16} />
+                  </Link>
+                </div>
+              </>
             ) : (
               <p className="py-8 text-center text-sm text-(--color-text-muted)">
                 Nema dostupnih vozila. Dodajte vozila kroz admin panel.
