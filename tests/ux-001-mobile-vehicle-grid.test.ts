@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import VehicleCard from '@/components/vehicle/VehicleCard';
+import InventoryClient from '@/components/vehicle/InventoryClient';
 import { getTranslations } from '@/lib/i18n';
+import { BRAND_SILOS, MODEL_SILOS } from '@/lib/seo/silos';
 import type { Vehicle } from '@/types/vehicle';
 
 const baseVehicle: Vehicle = {
@@ -76,11 +78,66 @@ describe('UX-001 Mobile Vehicle Grid Optimization', () => {
     );
   });
 
-  test('other pages using VehicleCard remain untouched (mobileCompact not enabled)', () => {
+  test('inventory page uses the same 2-column mobile grid, side margins, and mobileCompact card while preserving desktop layout', () => {
     const inventorySrc = readFileSync(
       new URL('../components/vehicle/InventoryClient.tsx', import.meta.url),
       'utf8',
     );
+
+    assert.ok(inventorySrc.includes('data-testid="inventory-vehicles-grid"'));
+    assert.ok(
+      inventorySrc.includes('order-2 md:order-3 w-full max-w-7xl mx-auto px-4 pt-3.5 pb-6 md:py-8 sm:px-6'),
+      'Inventory container must match homepage side margins (px-4 sm:px-6) and sit before silo links on mobile',
+    );
+    assert.ok(
+      inventorySrc.includes('grid grid-cols-2 gap-2.5 min-[390px]:gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3'),
+      'Inventory grid must match homepage 2-column mobile grid below 768px and preserve md/xl desktop layout',
+    );
+    assert.ok(
+      inventorySrc.includes('<VehicleCard key={vehicle.id} vehicle={vehicle} locale={locale} t={t} mobileCompact />'),
+      'Inventory grid must reuse VehicleCard with mobileCompact',
+    );
+  });
+
+  test('inventory page shortens mobile intro, hides mobile promo elements, and moves brand/model links below grid without DOM duplication', () => {
+    const t = getTranslations('sr');
+    const html = renderToStaticMarkup(
+      React.createElement(InventoryClient, {
+        locale: 'sr',
+        t,
+        vehicles: [baseVehicle],
+      }),
+    );
+
+    // H1 preserved
+    assert.ok(html.includes(`<h1`), 'Inventory H1 must be rendered');
+    assert.ok(html.includes(t.inventory.title));
+
+    // TrustBadges and promo card hidden below 768px (md:)
+    assert.ok(html.includes('hidden md:flex md:mt-5'), 'TrustBadges must be hidden below 768px and shown on md+');
+    assert.ok(
+      html.includes('data-testid="inventory-promo-card"') && html.includes('hidden mb-5 gap-3'),
+      'Premium selekcija promo card must be hidden below 768px and shown on md+',
+    );
+
+    // Single silo links section with CSS flex order (order-3 md:order-2) and mobile heading
+    const siloMatches = html.match(/data-testid="inventory-silo-links"/g) ?? [];
+    assert.equal(siloMatches.length, 1, 'Brand/model silo section must appear exactly once in DOM (no duplicates)');
+    assert.ok(html.includes('order-3 md:order-2'));
+    assert.ok(html.includes('Pretraži po marki i modelu'));
+
+    // Every brand and model silo link exists as a plain HTML anchor exactly once
+    for (const brand of BRAND_SILOS) {
+      const matches = html.match(new RegExp(`href="/sr/cars/${brand.slug}"`, 'g')) ?? [];
+      assert.equal(matches.length, 1, `Expected exactly 1 link for brand ${brand.slug}, got ${matches.length}`);
+    }
+    for (const model of MODEL_SILOS) {
+      const matches = html.match(new RegExp(`href="/sr/model/${model.slug}"`, 'g')) ?? [];
+      assert.equal(matches.length, 1, `Expected exactly 1 link for model ${model.slug}, got ${matches.length}`);
+    }
+  });
+
+  test('other pages using VehicleCard remain untouched (mobileCompact not enabled)', () => {
     const detailSrc = readFileSync(
       new URL('../components/vehicle/VehicleDetailClient.tsx', import.meta.url),
       'utf8',
@@ -90,7 +147,6 @@ describe('UX-001 Mobile Vehicle Grid Optimization', () => {
       'utf8',
     );
 
-    assert.equal(inventorySrc.includes('mobileCompact'), false);
     assert.equal(detailSrc.includes('mobileCompact'), false);
     assert.equal(blogAdminSrc.includes('mobileCompact'), false);
   });

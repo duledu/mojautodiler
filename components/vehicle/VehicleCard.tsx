@@ -16,9 +16,9 @@ interface VehicleCardProps {
   readonly t: TranslationKeys;
   /**
    * When true, renders a compact card layout below 768px (< md) designed for
-   * the homepage 2-column mobile grid while keeping the exact tablet/desktop
-   * layout from 768px (md+) upward. Defaults to false so all other pages
-   * remain completely untouched.
+   * 2-column mobile grids (homepage and inventory) while keeping the exact
+   * tablet/desktop layout from 768px (md+) upward. Defaults to false so all
+   * other pages remain completely untouched.
    */
   readonly mobileCompact?: boolean;
 }
@@ -53,7 +53,7 @@ export default function VehicleCard({
     <Link
       href={`/${locale}/vehicle/${vehicle.slug}`}
       className={cn(
-        'group block h-full',
+        'group block h-full min-w-0',
         mobileCompact && 'rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 md:rounded-3xl'
       )}
     >

@@ -218,7 +218,7 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
       <div className="bg-white border-b border-(--color-border)">
         <nav
           aria-label="Breadcrumb"
-          className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-2 text-xs text-(--color-text-muted)"
+          className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 md:py-3 flex flex-wrap items-center gap-2 text-xs text-(--color-text-muted)"
         >
           <Link href={`/${locale}`} className="hover:text-(--color-text) transition-colors">
             {bcLabels.home}
@@ -228,57 +228,83 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
         </nav>
       </div>
 
-      {/* Page header */}
-      <div className="bg-white border-b border-(--color-border)">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-          <div className="divider-gold mb-4" />
-          <h1
-            className="text-3xl font-black text-(--color-text) sm:text-4xl"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {t.inventory.title}
-          </h1>
-          <p className="mt-2 text-(--color-text-muted)">{t.inventory.subtitle}</p>
-          <TrustBadges locale={locale} badges={['verified', 'inspection', 'transparent', 'dealer']} compact className="mt-5" />
-
-          {/* Crawlable brand & model silo navigation (Phase 3 internal linking) */}
-          <nav
-            aria-label={locale === 'sq' ? 'Shfletoni sipas markës dhe modelit' : 'Pregled po markama i modelima'}
-            className="mt-5 pt-5 border-t border-(--color-border) space-y-2.5"
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-(--color-text-muted) mr-1">
-                {locale === 'sq' ? 'Marka:' : 'Marke:'}
-              </span>
-              {BRAND_SILOS.map((brand) => (
-                <Link
-                  key={brand.slug}
-                  href={`/${locale}/cars/${brand.slug}`}
-                  className="inline-flex items-center rounded-full border border-(--color-border) bg-(--color-surface) px-3.5 py-1.5 text-xs font-bold text-(--color-text-2) transition hover:border-(--accent-border) hover:bg-(--accent-soft) hover:text-(--accent-dark)"
-                >
-                  {brand.displayName}
-                </Link>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-(--color-text-muted) mr-1">
-                {locale === 'sq' ? 'Modele:' : 'Popularni modeli:'}
-              </span>
-              {MODEL_SILOS.map((model) => (
-                <Link
-                  key={model.slug}
-                  href={`/${locale}/model/${model.slug}`}
-                  className="inline-flex items-center rounded-full border border-(--color-border) bg-white px-3 py-1 text-[11px] font-semibold text-(--color-text-muted) transition hover:border-(--accent-border) hover:bg-(--accent-soft) hover:text-(--accent-dark)"
-                >
-                  {model.fullName}
-                </Link>
-              ))}
-            </div>
-          </nav>
+      <div className="flex flex-col">
+        {/* Page header (compact on mobile < 768px; full desktop layout on md+) */}
+        <div
+          data-testid="inventory-intro-header"
+          className="order-1 bg-white border-b border-(--color-border) md:border-b-0"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 md:pt-10 md:pb-5">
+            <div className="divider-gold mb-2.5 md:mb-4" />
+            <h1
+              className="text-2xl font-black leading-tight text-(--color-text) sm:text-3xl md:text-4xl"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t.inventory.title}
+            </h1>
+            <p className="mt-1.5 text-sm leading-snug text-(--color-text-muted) md:mt-2 md:text-base md:leading-normal">
+              {t.inventory.subtitle}
+            </p>
+            <TrustBadges
+              locale={locale}
+              badges={['verified', 'inspection', 'transparent', 'dealer']}
+              compact
+              className="hidden md:flex md:mt-5"
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto px-3 py-6 min-[390px]:px-4 min-[390px]:py-8 sm:px-6">
+        {/* Crawlable brand & model silo navigation (Phase 3 internal linking).
+            Single DOM block: placed below the vehicle grid on mobile (< 768px)
+            and directly inside the white header area on desktop (md+). */}
+        <section
+          data-testid="inventory-silo-links"
+          className="order-3 md:order-2 bg-white border-t border-(--color-border) md:border-t-0 md:border-b md:border-(--color-border)"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:pt-0 md:pb-10">
+            <nav
+              aria-label={locale === 'sq' ? 'Shfletoni sipas markës dhe modelit' : 'Pregled po markama i modelima'}
+              className="space-y-2.5 md:border-t md:border-(--color-border) md:pt-5"
+            >
+              <h2
+                className="mb-3 text-base font-black text-(--color-text) md:hidden"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {locale === 'sq' ? 'Kërko sipas markës dhe modelit' : 'Pretraži po marki i modelu'}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-(--color-text-muted) mr-1">
+                  {locale === 'sq' ? 'Marka:' : 'Marke:'}
+                </span>
+                {BRAND_SILOS.map((brand) => (
+                  <Link
+                    key={brand.slug}
+                    href={`/${locale}/cars/${brand.slug}`}
+                    className="inline-flex items-center rounded-full border border-(--color-border) bg-(--color-surface) px-3.5 py-1.5 text-xs font-bold text-(--color-text-2) transition hover:border-(--accent-border) hover:bg-(--accent-soft) hover:text-(--accent-dark)"
+                  >
+                    {brand.displayName}
+                  </Link>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-(--color-text-muted) mr-1">
+                  {locale === 'sq' ? 'Modele:' : 'Popularni modeli:'}
+                </span>
+                {MODEL_SILOS.map((model) => (
+                  <Link
+                    key={model.slug}
+                    href={`/${locale}/model/${model.slug}`}
+                    className="inline-flex items-center rounded-full border border-(--color-border) bg-white px-3 py-1 text-[11px] font-semibold text-(--color-text-muted) transition hover:border-(--accent-border) hover:bg-(--accent-soft) hover:text-(--accent-dark)"
+                  >
+                    {model.fullName}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          </div>
+        </section>
+
+        <div className="order-2 md:order-3 w-full max-w-7xl mx-auto px-4 pt-3.5 pb-6 md:py-8 sm:px-6">
         <div className="flex gap-7">
           {/* Desktop sidebar */}
           <aside className="hidden lg:block w-68 shrink-0">
@@ -303,7 +329,10 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
           {/* Main content */}
           <div className="flex-1 min-w-0">
             {/* Toolbar */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 min-[390px]:gap-3">
+            <div
+              data-testid="inventory-toolbar"
+              className="mb-3.5 flex flex-wrap items-center justify-between gap-2 min-[390px]:gap-3 md:mb-5"
+            >
               <div className="flex items-center gap-2 min-[390px]:gap-3">
                 {/* Mobile filter button */}
                 <button
@@ -342,7 +371,10 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
               </div>
             </div>
 
-            <div className="mb-5 grid gap-3 rounded-3xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-3.5 min-[390px]:p-4 sm:grid-cols-[auto_1fr] sm:items-center">
+            <div
+              data-testid="inventory-promo-card"
+              className="hidden mb-5 gap-3 rounded-3xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4 md:grid md:grid-cols-[auto_1fr] md:items-center"
+            >
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[var(--accent)] shadow-sm">
                 <ShieldCheck size={19} />
               </div>
@@ -354,7 +386,7 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
 
             {/* Active filter pills */}
             {activeFilterCount > 0 && (
-              <div className="flex flex-wrap gap-2 mb-5">
+              <div className="flex flex-wrap gap-2 mb-3.5 md:mb-5">
                 {filters.brand && (
                   <FilterPill label={filters.brand} onRemove={() => updateFilter('brand', undefined)} />
                 )}
@@ -375,9 +407,12 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
 
             {/* Grid */}
             {filtered.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 min-[390px]:gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div
+                data-testid="inventory-vehicles-grid"
+                className="grid grid-cols-2 gap-2.5 min-[390px]:gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3"
+              >
                 {filtered.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} locale={locale} t={t} />
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} locale={locale} t={t} mobileCompact />
                 ))}
               </div>
             ) : (
@@ -398,6 +433,7 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
               </div>
             )}
           </div>
+        </div>
         </div>
       </div>
 
