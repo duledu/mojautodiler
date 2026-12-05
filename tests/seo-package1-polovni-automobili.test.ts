@@ -22,18 +22,20 @@ describe('SEO Package 1 — "Polovni automobili" Homepage Focus', () => {
     assert.equal(meta.description.includes('—'), false, 'Meta description must not contain em dashes');
   });
 
-  test('homepage sets exact visible H1 "Polovni automobili", primary CTA "Pogledaj sve automobile", and active category links', () => {
+  test('homepage sets exact visible H1 "Polovni automobili", primary CTA "Pogledaj sve automobile", and dynamic active category links', () => {
     const src = readFileSync(new URL('../app/[locale]/page.tsx', import.meta.url), 'utf8');
+    const quickLinksSrc = readFileSync(
+      new URL('../components/seo/HomepageQuickLinks.tsx', import.meta.url),
+      'utf8',
+    );
     assert.ok(src.includes("featuredTitle: 'Polovni automobili'"));
     assert.ok(src.includes("primary: 'Pogledaj sve automobile'"));
     assert.ok(src.includes("viewAll: 'Pogledaj sve automobile'"));
-    assert.ok(src.includes('/sr/cars/bmw'));
-    assert.ok(src.includes('/sr/cars/audi'));
-    assert.ok(src.includes('/sr/cars/volkswagen'));
-    assert.ok(src.includes('/sr/model/bmw-x5'));
-    assert.ok(src.includes('/sr/model/bmw-x3'));
-    assert.ok(src.includes('/sr/model/audi-a4'));
-    assert.ok(src.includes('/sr/model/golf-6'));
-    assert.ok(src.includes('/sr/blog/polovni-automobili-iz-svajcarske'));
+    assert.ok(src.includes('getActiveCategorySilos()'));
+    assert.ok(src.includes('<HomepageQuickLinks activeCategories={activeCategories} />'));
+    assert.equal(src.includes("'/sr/model/bmw-x3'"), false, 'Must not hardcode empty model link');
+    assert.ok(quickLinksSrc.includes('/sr/cars/${brand.slug}'));
+    assert.ok(quickLinksSrc.includes('/sr/model/${model.slug}'));
+    assert.ok(quickLinksSrc.includes('/sr/blog/polovni-automobili-iz-svajcarske'));
   });
 });

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 import InventoryJsonLd from '@/components/seo/InventoryJsonLd';
 import InventoryClient from '@/components/vehicle/InventoryClient';
-import { getActiveVehicles } from '@/lib/db/vehicles';
+import { getActiveCategorySilos, getActiveVehicles } from '@/lib/db/vehicles';
 import { getTranslations, isValidLocale } from '@/lib/i18n';
 import { getBreadcrumbLabels } from '@/lib/seo/silos';
 import { SITE_URL } from '@/lib/site-url';
@@ -45,7 +45,10 @@ export default async function InventoryPage({ params }: { readonly params: Promi
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
   const t = getTranslations(locale);
-  const vehicles = await getActiveVehicles();
+  const [vehicles, activeCategories] = await Promise.all([
+    getActiveVehicles(),
+    getActiveCategorySilos(),
+  ]);
 
   const pageTitle = locale === 'sq'
     ? 'Njoftime për automjete të përdorura | MojAutoDiler'
@@ -69,7 +72,13 @@ export default async function InventoryPage({ params }: { readonly params: Promi
         description={description}
       />
       <BreadcrumbJsonLd items={breadcrumbs} />
-      <InventoryClient locale={locale} t={t} vehicles={vehicles} />
+      <InventoryClient
+        locale={locale}
+        t={t}
+        vehicles={vehicles}
+        activeBrands={activeCategories.brands}
+        activeModels={activeCategories.models}
+      />
     </>
   );
 }

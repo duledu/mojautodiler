@@ -15,6 +15,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import DealerJsonLd from '@/components/seo/DealerJsonLd';
+import HomepageQuickLinks from '@/components/seo/HomepageQuickLinks';
 import CarVerticalHomepageSection from '@/components/affiliate/CarVerticalHomepageSection';
 import HeroParallaxImage from '@/components/ui/HeroParallaxImage';
 import Reveal from '@/components/ui/Reveal';
@@ -22,7 +23,7 @@ import HeroVehicleCard from '@/components/vehicle/HeroVehicleCard';
 import { TrustBadges } from '@/components/vehicle/TrustBadges';
 import VehicleCard from '@/components/vehicle/VehicleCard';
 import { getDealerSettings } from '@/lib/db/settings';
-import { getHeroVehicle, getShowcaseVehicles } from '@/lib/db/vehicles';
+import { getActiveCategorySilos, getHeroVehicle, getShowcaseVehicles } from '@/lib/db/vehicles';
 import { getTranslations, isValidLocale, Locale } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/site-url';
 import type { Metadata } from 'next';
@@ -233,10 +234,11 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
   const currentLocale = locale;
   const t = getTranslations(currentLocale);
   const copy = homeCopy[currentLocale];
-  const [dealer, heroVehicle, featuredVehicles] = await Promise.all([
+  const [dealer, heroVehicle, featuredVehicles, activeCategories] = await Promise.all([
     getDealerSettings(),
     getHeroVehicle(),
     getShowcaseVehicles(12),
+    getActiveCategorySilos(),
   ]);
   const darkTitleParts = copy.darkTitle.split(copy.darkAccent);
 
@@ -412,29 +414,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
             </div>
 
             {/* Quick links to active existing categories and Swiss import guide */}
-            <nav
-              aria-label="Popularne kategorije polovnih automobila"
-              className="mb-6 flex flex-wrap items-center gap-2"
-            >
-              {[
-                { href: '/sr/cars/bmw', label: 'Polovni BMW' },
-                { href: '/sr/cars/audi', label: 'Polovni Audi' },
-                { href: '/sr/cars/volkswagen', label: 'Polovni Volkswagen' },
-                { href: '/sr/model/bmw-x5', label: 'BMW X5' },
-                { href: '/sr/model/bmw-x3', label: 'BMW X3' },
-                { href: '/sr/model/audi-a4', label: 'Audi A4' },
-                { href: '/sr/model/golf-6', label: 'VW Golf 6' },
-                { href: '/sr/blog/polovni-automobili-iz-svajcarske', label: 'Uvoz iz Švajcarske' },
-              ].map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-white px-3.5 py-1.5 text-xs font-bold text-[var(--color-text-muted)] transition hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-dark)]"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <HomepageQuickLinks activeCategories={activeCategories} />
 
             {featuredVehicles.length > 0 ? (
               <>

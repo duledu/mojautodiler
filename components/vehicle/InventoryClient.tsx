@@ -8,15 +8,29 @@ import { filterVehicles, sortVehicles, getUniqueBrands } from '@/lib/utils';
 import VehicleCard from '@/components/vehicle/VehicleCard';
 import { Locale, TranslationKeys } from '@/lib/i18n';
 import { TrustBadges } from '@/components/vehicle/TrustBadges';
-import { BRAND_SILOS, MODEL_SILOS, getBreadcrumbLabels } from '@/lib/seo/silos';
+import {
+  BRAND_SILOS,
+  MODEL_SILOS,
+  getBreadcrumbLabels,
+  type BrandSiloRef,
+  type ModelSiloRef,
+} from '@/lib/seo/silos';
 
 interface InventoryClientProps {
   readonly locale: Locale;
   readonly t: TranslationKeys;
   readonly vehicles: Vehicle[];
+  readonly activeBrands?: readonly BrandSiloRef[];
+  readonly activeModels?: readonly ModelSiloRef[];
 }
 
-export default function InventoryClient({ locale, t, vehicles }: InventoryClientProps) {
+export default function InventoryClient({
+  locale,
+  t,
+  vehicles,
+  activeBrands = BRAND_SILOS,
+  activeModels = MODEL_SILOS,
+}: InventoryClientProps) {
   const [filters, setFilters] = useState<VehicleFilters>({});
   const [sort, setSort] = useState<SortOption>('newest');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -257,6 +271,7 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
         {/* Crawlable brand & model silo navigation (Phase 3 internal linking).
             Single DOM block: placed below the vehicle grid on mobile (< 768px)
             and directly inside the white header area on desktop (md+). */}
+        {(activeBrands.length > 0 || activeModels.length > 0) && (
         <section
           data-testid="inventory-silo-links"
           className="order-3 md:order-2 bg-white border-t border-(--color-border) md:border-t-0 md:border-b md:border-(--color-border)"
@@ -272,11 +287,12 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
               >
                 {locale === 'sq' ? 'Kërko sipas markës dhe modelit' : 'Pretraži po marki i modelu'}
               </h2>
+              {activeBrands.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-(--color-text-muted) mr-1">
                   {locale === 'sq' ? 'Marka:' : 'Marke:'}
                 </span>
-                {BRAND_SILOS.map((brand) => (
+                {activeBrands.map((brand) => (
                   <Link
                     key={brand.slug}
                     href={`/${locale}/cars/${brand.slug}`}
@@ -286,11 +302,13 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
                   </Link>
                 ))}
               </div>
+              )}
+              {activeModels.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-semibold text-(--color-text-muted) mr-1">
                   {locale === 'sq' ? 'Modele:' : 'Popularni modeli:'}
                 </span>
-                {MODEL_SILOS.map((model) => (
+                {activeModels.map((model) => (
                   <Link
                     key={model.slug}
                     href={`/${locale}/model/${model.slug}`}
@@ -300,9 +318,11 @@ export default function InventoryClient({ locale, t, vehicles }: InventoryClient
                   </Link>
                 ))}
               </div>
+              )}
             </nav>
           </div>
         </section>
+        )}
 
         <div className="order-2 md:order-3 w-full max-w-7xl mx-auto px-4 pt-3.5 pb-6 md:py-8 sm:px-6">
         <div className="flex gap-7">
