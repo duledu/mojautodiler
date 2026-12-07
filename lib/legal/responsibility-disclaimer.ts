@@ -6,7 +6,7 @@
  * services (such as carVertical), while preserving mandatory statutory rights.
  */
 
-export const LEGAL_RESPONSIBILITY_PATH = '/sr/podela-odgovornosti/';
+export const LEGAL_RESPONSIBILITY_PATH = '/sr/podela-odgovornosti';
 export const LEGAL_RESPONSIBILITY_CANONICAL_PATH = '/sr/podela-odgovornosti';
 
 /**

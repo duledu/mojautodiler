@@ -32,7 +32,7 @@ const SAMPLE_DEALER = {
 };
 
 describe('Legal Protection & Responsibility Disclaimer System', () => {
-  test('TASK 1: Footer integrates "O platformi MojAutoDiler", exact Serbian copy, and /sr/podela-odgovornosti/ link while preserving existing elements', () => {
+  test('TASK 1: Footer integrates "O platformi MojAutoDiler", exact Serbian copy, and /sr/podela-odgovornosti link while preserving existing elements', () => {
     const t = getTranslations('sr');
     const html = renderToStaticMarkup(
       React.createElement(Footer, {
@@ -62,7 +62,8 @@ describe('Legal Protection & Responsibility Disclaimer System', () => {
 
     // Legal navigation link
     assert.ok(html.includes('Podela odgovornosti'));
-    assert.ok(html.includes('href="/sr/podela-odgovornosti/"'));
+    assert.ok(html.includes('href="/sr/podela-odgovornosti"'));
+    assert.equal(html.includes('href="/sr/podela-odgovornosti/"'), false);
 
     // Existing navigation & carVertical promo preserved
     assert.ok(html.includes('href="/sr/blog"'));
