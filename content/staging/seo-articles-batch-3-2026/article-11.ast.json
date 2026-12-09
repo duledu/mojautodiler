@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Svaki kupac polovnog automobila u Srbiji bar jednom se našao u istoj situaciji: stojite na auto-placu ili na parkingu ispred zgrade prodavca, automobil je sveže opran, sunce udara pod nezgodnim uglom, a u glavi vam se motaju desetine stvari koje znate da treba da proverite, ali u žurbi pola njih zaboravite. Upravo tu prazninu između amaterskog „gledanja golim okom“ i skupog izlaska majstora na teren pokušavaju da popune novi digitalni asistenti sa veštačkom inteligencijom, među kojima je i "
+        },
+        {
+          "type": "link",
+          "href": "https://usedcarsdoctor.com/",
+          "text": "Used Cars Doctor",
+          "openInNewTab": true
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Platforma se otvoreno predstavlja kao „asistent za pregled vozila“ i dostupna je i na srpskom jeziku, sa podrškom za tržište Srbije (RSD), susedne zemlje regiona i zapadne Evrope. Ali ključno pitanje za realnog kupca u Srbiji nije koliko je interfejs moderan, već šta Used Cars Doctor zaista radi u praksi, gde kupcu štedi novac i vreme, a gde ipak morate otići na servisnu dizalicu i OBD2 dijagnostiku."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "1. Šta je Used Cars Doctor i kako funkcioniše na telefonu?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Za razliku od servisa za proveru istorije po broju šasije koji izvlače podatke iz starih baza osiguranja i tehničkih pregleda, Used Cars Doctor je web i mobilni alat (PWA i Android aplikacija) namenjen fizičkom obilasku automobila na licu mesta. Njegov zadatak je da od kupca napravi sistematičnog inspektora koji ne preskače kritične tačke."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Ceo proces podeljen je u četiri jasna koraka i prema navodima na samom sajtu kompletan obilazak traje oko 30 do 45 minuta, što je taman dovoljno da detaljno pregledate vozilo bez brzopletih odluka:"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "https://pub-76bf667a4709449da674772315258009.r2.dev/blog/used-cars-doctor/cetiri-koraka-sr.png",
+      "alt": "Prikaz toka rada u četiri koraka na srpskom interfejsu aplikacije Used Cars Doctor",
+      "caption": "Četiri koraka pregleda na platformi Used Cars Doctor: od unosa modela i njegovih poznatih mana do vođenog pregleda, fotografisanja i izveštaja."
+    },
+    {
+      "type": "list",
+      "style": "ordered",
+      "items": [
+        [
+          { "type": "text", "text": "Unos vozila i konteksta tržišta: ", "bold": true },
+          { "type": "text", "text": "Unosite marku, model, godište, pređenu kilometražu, opcionu traženu cenu i broj šasije (VIN je opcioni korak). Prilikom registracije birate i državu (među 29 ponuđenih tržišta, uključujući Srbiju, BiH, Hrvatsku, Crnu Goru, Sloveniju, Nemačku i Švajcarsku), što aplikaciji služi za lokalni tržišni okvir." }
+        ],
+        [
+          { "type": "text", "text": "Kontekst modela pre gledanja: ", "bold": true },
+          { "type": "text", "text": "Pre nego što uopšte priđete automobilu, sistem izdvaja poznate slabe tačke i tipične kvarove za konkretnu marku, model i generaciju, kako biste znali šta prvo da tražite ispod haube ili u kabini." }
+        ],
+        [
+          { "type": "text", "text": "Vođeni pregled i AI analiza fotografija: ", "bold": true },
+          { "type": "text", "text": "Aplikacija vas vodi kroz pet celina (eksterijer, enterijer, mehanika i motorni prostor, probna vožnja, dokumentacija). Tokom pregleda šaljete fotografije, a u politikama privatnosti navodi se da vizuelnu analizu obavlja OpenAI model koji traži nepravilnosti na snimcima." }
+        ],
+        [
+          { "type": "text", "text": "Izveštaj sa ocenom rizika: ", "bold": true },
+          { "type": "text", "text": "Na kraju dobijate grupisan pregled nalaza po zonama vozila, ocenu rizika, napomene za dalju proveru i PDF izvoz koji možete koristiti za pregovaranje o ceni ili za odlazak u servis." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "2. Šta tačno aplikacija proverava, a gde AI povlači ručnu kočnicu?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Najpoštenija strana Used Cars Doctora je to što nigde ne obećava nemoguće. Dok pojedini marketinški alati stvaraju utisak da kamera telefona može da vidi stanje lanca ili DPF filtera, ovde na početnoj stranici, vodiču pre kupovine i u uslovima korišćenja jasno stoji da je u pitanju alat za podršku odluci, a ne zamena za mehaničara."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "https://pub-76bf667a4709449da674772315258009.r2.dev/blog/used-cars-doctor/ai-detekcija-sr.png",
+      "alt": "Metodologija detekcije vidljivih oštećenja, farbanja i curenja na sajtu Used Cars Doctor",
+      "caption": "Tri stuba detekcije na usedcarsdoctor.com: fokus je isključivo na vidljivim signalima oštećenja, zazorima panela, nijansama laka, habanju kabine i vizuelnim tragovima u motornom prostoru."
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Na primeru kontrolne table sa početne stranice (prikaz za BMW Serije 3 iz 2019. godine sa 87.000 km i cenom 14.500 evra) vidi se kako aplikacija spaja ljudski unos i AI detekciju: svaki deo pregleda dobija status (eksterijer, enterijer, mehanika, test vožnja), dok sekcija AI foto nalaza izdvaja konkretna upozorenja poput neujednačenog zazora na levim vratima, prefarbanog zadnjeg branika ili urednog motornog prostora."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Šta Used Cars Doctor realno može da uhvati"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        [
+          { "type": "text", "text": "Disciplinu tokom pregleda: ", "bold": true },
+          { "type": "text", "text": "Umesto da zaboravite da proverite datum proizvodnje stakala, pojaseve, klima uređaj ili gume, aplikacija vam ne da da zatvorite fazu dok ne prođete stavke." }
+        ],
+        [
+          { "type": "text", "text": "Kozmetičke i karoserijske signale: ", "bold": true },
+          { "type": "text", "text": "Fotografije pod različitim uglovima pomažu AI analizi da ukaže na neujednačene zazore panela, sumnju na naknadno farbanje branika ili krila, površinsku koroziju i polomljene plastične obloge." }
+        ],
+        [
+          { "type": "text", "text": "Signale iz kabine i motornog prostora: ", "bold": true },
+          { "type": "text", "text": "Upaljene lampice na instrument tabli, izraženo habanje volana i sedišta u odnosu na deklarisanu kilometražu, kao i očigledno vlaženje ulja ili rashladne tečnosti pod haubom." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Šta aplikacija ne može (i zašto majstor ostaje obavezan)"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        [
+          { "type": "text", "text": "Ne čita OBD2 greške i parametre motora: ", "bold": true },
+          { "type": "text", "text": "Bez priključenja dijagnostičkog uređaja ne možete videti korekcije dizni, začepljenost DPF filtera, pritisak u automatskom menjaču niti greške koje je prodavac obrisao pre sat vremena." }
+        ],
+        [
+          { "type": "text", "text": "Ne vidi podvozje bez dizalice: ", "bold": true },
+          { "type": "text", "text": "Zazor na kuglama, silen blokovima, curenje letve volana ili korozija na zadnjem mostu vide se samo kada se automobil podigne." }
+        ],
+        [
+          { "type": "text", "text": "Ne zamenjuje proveru istorijskih baza i pravnog statusa: ", "bold": true },
+          { "type": "text", "text": "Čak i u svom FAQ delu sajt otvoreno savetuje da istoriju udesa i administrativne zapise proverite kroz namenske baze po broju šasije." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "3. Naša terenska zapažanja: Prednosti i konkretne zamerke sajtu"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Pregledali smo kompletan javno dostupan deo portala usedcarsdoctor.com na desktopu, od početne stranice i vodiča pre kupovine do ekrana za prijavu i pravnih dokumenata. Iako je ideja izuzetno korisna za kupce bez mehaničarskog iskustva, postoji nekoliko stvari koje treba da znate pre nego što otvorite nalog."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "https://pub-76bf667a4709449da674772315258009.r2.dev/blog/used-cars-doctor/struktura-izvestaja-sr.png",
+      "alt": "Sekcija strukture izveštaja rizika na platformi Used Cars Doctor na srpskom jeziku",
+      "caption": "Pregled strukture izveštaja: ocena rizika, statusi pregleda po zonama, AI uvidi iz fotografija i konkretne napomene za sledeće korake pre kupovine."
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        [
+          { "type": "text", "text": "Nema javnog demo izveštaja pre registracije: ", "bold": true },
+          { "type": "text", "text": "Klik na „Započni pregled“, „Pogledaj kontrolnu tablu“ ili „Pogledaj zonu izveštaja“ odmah preusmerava na ekran za prijavu (Google nalog ili e-pošta). Kupac pre registracije ne može da isproba interaktivnu ček-listu niti da otvori primer gotovog PDF izveštaja." }
+        ],
+        [
+          { "type": "text", "text": "Cenovnik kredita nije javno izlistan: ", "bold": true },
+          { "type": "text", "text": "Pozivi na akciju ističu „Počni besplatno“, ali sajt nema javnu stranicu sa cenama. Iz uslova korišćenja i dokumenta o brisanju naloga vidi se da aplikacija koristi model novčanika sa kreditima (Stripe na webu i Google Play Billing na Androidu), gde se tačne cene prikazuju tek unutar naloga pre kupovine dodatnih funkcija poput PDF izveštaja ili izveštaja istorije." }
+        ],
+        [
+          { "type": "text", "text": "Sitni tragovi mašinskog prevoda na srpskom: ", "bold": true },
+          { "type": "text", "text": "Srpska lokalizacija je veoma dobra za navigaciju, ali se u vodiču pre kupovine provuklo par propusta, poput statistika iz SAD u dolarima (4.200 USD), sitnih gramatičkih omaški na ekranu registracije i izostavljene reči „Ne“ u jednoj stavci pod „Šta ne možemo“. Takođe, u pravnim dokumentima još uvek nije navedeno tačno sedište operatera." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "4. Kako da pametno spojite digitalne alate i majstora: Pravilo tri filtera"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Na srpskom tržištu polovnjaka svaki izlazak dijagnostičara ili pregled u servisu košta od 35 do 70 evra. Ako naslepo vodite majstora na četiri ili pet oglasa, potrošili ste 250 evra pre nego što ste uopšte kupili automobil. Zato je najpametnije da kupovinu podelite u tri jasna filtera:"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Filter",
+        "Šta koristite",
+        "Šta otkriva",
+        "Kada ga radite"
+      ],
+      "rows": [
+        [
+          "1. Digitalna istorija (VIN)",
+          "carVertical izveštaj po broju šasije",
+          "Vraćena kilometraža, raniji udesi u inostranstvu, taksi ili rent-a-car prošlost",
+          "Kod kuće, pre polaska na put"
+        ],
+        [
+          "2. Struktuisani pregled uživo",
+          "Used Cars Doctor ili naša 15-minutna ček-lista",
+          "Zazori panela, prefarbani delovi, stakla, DOT guma, curenja pod haubom, hladan start",
+          "Na placu ili parkingu tokom prvog obilaska"
+        ],
+        [
+          "3. Servisni pregled i OBD2",
+          "Nezavisni mehaničar i dijagnostika",
+          "Korekcije dizni, stanje DPF-a, menjač, trap na dizalici, debljina laka",
+          "Samo za 1 do 2 finalna favorita pre kapare"
+        ]
+      ],
+      "caption": "Tri nivoa provere polovnog automobila štede vreme i novac kupca pre konačne kupovine."
+    },
+    {
+      "type": "blockquote",
+      "children": [
+        {
+          "type": "text",
+          "text": "### 🔍 carVertical partnerska provera istorije vozila\nPre nego što uopšte krenete na plac sa telefonom i aplikacijom za pregled, proverite digitalni dosije automobila od kuće. Jedan izveštaj po broju šasije često eliminiše vozila sa vraćenom kilometražom ili teškim udesima u inostranstvu bez potrošenog litra goriva.\n"
+        },
+        {
+          "type": "text",
+          "text": "Šta izveštaj može otkriti:",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "\n- Dostupne zapise kilometraže i eventualna vraćanja brojača\n- Informacije o udesima, procenama štete i arhivske fotografije kada postoje\n- Podatke o opremi, motoru i zemljama prethodnih registracija\n- Signal da li je vozilo korišćeno kao taksi, rent-a-car ili flotni auto\n🎁 "
+        },
+        {
+          "type": "text",
+          "text": "Poseban popust za posetioce MojAutoDiler portala:",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "\nUnesite promotivni kod "
+        },
+        {
+          "type": "text",
+          "text": "MOJAUTODILER",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": " ili kliknite na partnerski link ispod i ostvarite "
+        },
+        {
+          "type": "text",
+          "text": "20% popusta",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": " na carVertical izveštaj.\n👉 "
+        },
+        {
+          "type": "link",
+          "href": "https://www.carvertical.deal/4FCPMH4/JRZRQN/?source_id=AFF&sub1=mojautodiler&sub2=blog",
+          "text": "Proverite istoriju vozila na carVertical portalu (20% popusta)",
+          "sponsored": true,
+          "openInNewTab": true
+        },
+        {
+          "type": "text",
+          "text": "\n"
+        },
+        {
+          "type": "text",
+          "text": "Dostupnost podataka zavisi od vozila i izvora.",
+          "italic": true
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "5. Zaključak: Da li vredi probati Used Cars Doctor?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Ako ste iskusan autolimar ili mehaničar, ovakva aplikacija vam ne treba. Ali za prosečnog kupca koji kupuje automobil jednom u pet godina, najveći neprijatelj na placu je emocija i zaboravnost. Upravo tu Used Cars Doctor ima smisla: tera vas da za 30 do 45 minuta prođete svaku zonu auta, fotografišete potencijalne propuste i dobijete strukturisan podsetnik za pregovore."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Koristite ga kao prvi terenski filter uz našu "
+        },
+        {
+          "type": "link",
+          "href": "/sr/blog/kako-pregledati-polovan-automobil-pre-kupovine-cek-lista",
+          "text": "petnaestominutnu ček-listu za pregled polovnog automobila"
+        },
+        {
+          "type": "text",
+          "text": ", kombinujte ga sa proverom "
+        },
+        {
+          "type": "link",
+          "href": "/sr/blog/vracena-kilometraza-kako-prepoznati-prevaru",
+          "text": "vraćene kilometraže"
+        },
+        {
+          "type": "text",
+          "text": " i "
+        },
+        {
+          "type": "link",
+          "href": "/sr/blog/istorija-ostecenja-polovnih-automobila",
+          "text": "istorije oštećenja"
+        },
+        {
+          "type": "text",
+          "text": ", a majstora platite tek za onaj automobil koji prođe oba digitalna testa. Aktuelnu ponudu vozila koja možete pregledati uživo pogledajte u našoj "
+        },
+        {
+          "type": "link",
+          "href": "/sr/inventory",
+          "text": "ponudi polovnih automobila"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    }
+  ]
+}

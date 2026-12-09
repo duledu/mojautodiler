@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Raspon od 10.000 do 15.000 evra u Srbiji je danas najvažnija granica za porodične kupce polovnih automobila. Za taj budžet više ne morate da pristajete na automobile stare petnaest godina bez osnovne bezbednosne opreme, ali i dalje morate da birate pametno: jedan pogrešan izbor između prestižne značke i praktičnog porodičnog modela može značiti razliku između mirne tri godine vožnje i neplaniranog troška od 2.000 evra."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "U ovom segmentu tržišta trenutno se lome tri potpuno različite škole razmišljanja: racionalni porodični karavani i monovolumeni, povišeni kompaktni SUV modeli i ulazak u nemački premijum razred (Audi i BMW). Uporedili smo konkretne modele, motore i realne cene održavanja koje vas čekaju u Srbiji."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "1. Racionalni porodični favoriti: VW Passat B8, Golf 7 Variant, Touran i Škoda Octavia"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Kada je prioritet da cela porodica spakuje kofere i kolica, a da pritom svaki majstor u gradu zna da zameni deo bez čekanja od dve nedelje, Volkswagen grupacija drži najjače adute u ovom cenovnom rangu."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        [
+          { "type": "text", "text": "Volkswagen Passat B8 (2015 do 2017): ", "bold": true },
+          { "type": "text", "text": "Posebno u Variant ili Alltrack 4Motion izdanju, nudi ogroman prostor na zadnjoj klupi i prtljažnik od 650 litara. Najbolji izbor je 2.0 TDI sa 150 KS (EA288), dok bi kod DSG verzije trebalo potvrditi redovnu zamenu ulja na 60.000 km. Pogledajte i konkretan primerak u našoj ponudi: " },
+          { "type": "link", "href": "/sr/vehicle/volkswagen-passat-alltrack-2017", "text": "Volkswagen Passat B8 Alltrack 2.0 TDI 4Motion" },
+          { "type": "text", "text": "." }
+        ],
+        [
+          { "type": "text", "text": "Volkswagen Touran (2018 do 2019): ", "bold": true },
+          { "type": "text", "text": "Često potcenjen u odnosu na SUV-ove, ali za porodice sa dvoje ili troje dece nema praktičnijeg vozila sa tri odvojena zadnja sedišta i ISOFIX tačkama. U našoj ponudi možete pogledati " },
+          { "type": "link", "href": "/sr/vehicle/volkswagen-touran-2019", "text": "Volkswagen Touran 1.6 TDI iz 2019. godine" },
+          { "type": "text", "text": "." }
+        ],
+        [
+          { "type": "text", "text": "VW Golf 7 i Škoda Octavia A7 (2016 do 2019): ", "bold": true },
+          { "type": "text", "text": "Za gradsko-porodičnu kombinaciju " },
+          { "type": "link", "href": "/sr/model/octavia", "text": "Škoda Octavia" },
+          { "type": "text", "text": " daje najviše prostora za noge i gepek u C segmentu, dok " },
+          { "type": "link", "href": "/sr/model/golf-7", "text": "Volkswagen Golf 7" },
+          { "type": "text", "text": " drži najstabilniju cenu pri kasnijoj preprodaji." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "2. SUV izbor do 15.000 evra: Preglednost i viša pozicija sedenja"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Mnogi kupci u Srbiji do 15.000 evra traže kompaktni SUV zbog lakšeg stavljanja dečjeg sedišta, preglednosti u gradu i višeg klirensa za loše ulice i ivičnjake. Međutim, kod SUV vozila za isti novac obično dobijate dve do tri godine stariji automobil ili manji prtljažnik nego kod karavana iste cene."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        [
+          { "type": "text", "text": "BMW X1 F48 (2016): ", "bold": true },
+          { "type": "text", "text": "Druga generacija X1 konačno je donela znatno više mesta pozadi i gepek od 505 litara. Sa novijim B47 2.0 dizel motorom (190 KS u verziji 20d) i automatskim menjačem pruža kombinaciju SUV pozicije i čvrste nemačke vožnje. Primer u tom budžetu je " },
+          { "type": "link", "href": "/sr/vehicle/bmw-x1-2016", "text": "BMW X1 xDrive20d M Paket iz 2016. godine" },
+          { "type": "text", "text": "." }
+        ],
+        [
+          { "type": "text", "text": "Volkswagen Tiguan (2016+): ", "bold": true },
+          { "type": "text", "text": "Druga generacija Tiguana ulazi u gornju granicu budžeta od 13.500 do 15.000 evra i nudi preko 600 litara prtljažnika uz kliznu zadnju klupu. Aktuelnu ponudu proverite u kategoriji " },
+          { "type": "link", "href": "/sr/model/tiguan", "text": "Volkswagen Tiguan" },
+          { "type": "text", "text": "." }
+        ],
+        [
+          { "type": "text", "text": "Nissan Qashqai / Hyundai Tucson / Kia Sportage (2016 do 2019): ", "bold": true },
+          { "type": "text", "text": "Dobar izbor za kupce kojima je bitnije mlađe godište i bogatija oprema (kamera, grejanje sedišta, asistencije) nego dinamična vožnja na auto-putu." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "3. Premijum klasa do 15.000 evra: Audi A4, Audi A3 i BMW Serije 3"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Između 11.000 i 14.000 evra već se nalaze ozbiljni premijum automobili koji nude tišu kabinu, bolja sedišta i čvršću izolaciju na auto-putu od narodnih modela. Ovde je presudno da računate na 30% do 50% skuplje redovno održavanje i gume većih dimenzija."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        [
+          { "type": "text", "text": "Audi A4 2.0 TDI (B9, 2016 do 2017): ", "bold": true },
+          { "type": "text", "text": "Odlična zvučna izolacija i moderan enterijer, posebno u Quattro verziji za zimske uslove. Pogledajte primer iz ponude: " },
+          { "type": "link", "href": "/sr/vehicle/audi-a4-2017", "text": "Audi A4 2.0 TDI Quattro (2017)" },
+          { "type": "text", "text": " ili celu kategoriju " },
+          { "type": "link", "href": "/sr/model/audi-a4", "text": "polovni Audi A4" },
+          { "type": "text", "text": "." }
+        ],
+        [
+          { "type": "text", "text": "BMW Serije 3 F30 (2015+, B47 motor): ", "bold": true },
+          { "type": "text", "text": "Od sredine 2015. godine BMW ugrađuje unapređeni B47 dizel uparen sa izdržljivim ZF 8HP automatikom. Primer u budžetu je " },
+          { "type": "link", "href": "/sr/vehicle/bmw-318d-2015", "text": "BMW 318d F30 automatik iz 2015. godine" },
+          { "type": "text", "text": "." }
+        ],
+        [
+          { "type": "text", "text": "Audi A3 Sportback (2018): ", "bold": true },
+          { "type": "text", "text": "Za manju porodicu koja uglavnom vozi po gradu, ali traži mlađe godište (2018+) i vrhunski kvalitet izrade, " },
+          { "type": "link", "href": "/sr/vehicle/audi-a3-2018", "text": "Audi A3 Sportback 1.6 TDI S tronic" },
+          { "type": "text", "text": " daje moderan kokpit ispod 13.000 evra." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "4. Uporedna tabela: Šta realno dobijate za 10.000 do 15.000 evra"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Model i godište",
+        "Tipična cena u Srbiji",
+        "Gepek / prostor",
+        "Preporučeni sklop i pažnja pri kupovini"
+      ],
+      "rows": [
+        [
+          "VW Passat B8 Variant / Alltrack (2015-2017)",
+          "11.500 do 15.000 EUR",
+          "650 L / odličan",
+          "2.0 TDI 150 KS; proveriti servisno ulje u DSG menjaču i AdBlue greške"
+        ],
+        [
+          "VW Touran (2017-2019)",
+          "12.000 do 14.500 EUR",
+          "743 L (5 sedišta)",
+          "1.6 TDI ili 2.0 TDI; idealan za troje dece, proveriti dizne i zamajac"
+        ],
+        [
+          "Škoda Octavia A7 (2017-2019)",
+          "10.500 do 13.500 EUR",
+          "590-610 L / odličan",
+          "2.0 TDI 150 KS sa 6-stepenim DSG ili manuelnim; izbegavati iscrpljen suvi DQ200 ako trza"
+        ],
+        [
+          "BMW X1 F48 (2015-2017)",
+          "13.000 do 15.000 EUR",
+          "505 L / vrlo dobar",
+          "20d (B47, 190 KS) + Aisin 8-stepeni automatik; proveriti xDrive i nosače motora"
+        ],
+        [
+          "Audi A4 B9 (2016-2017)",
+          "11.000 do 15.000 EUR",
+          "480-505 L / dobar",
+          "2.0 TDI (150 ili 190 KS); S-Tronic traži zamenu ulja na 60.000 km"
+        ],
+        [
+          "BMW 318d / 320d F30 (2015-2017)",
+          "11.000 do 14.500 EUR",
+          "480-495 L / prosečan",
+          "Birati redizajn sa B47 motorom i ZF 8HP menjačem; proveriti EGR opoziv"
+        ]
+      ],
+      "caption": "Poređenje ključnih porodičnih modela na tržištu Srbije u budžetu od 10.000 do 15.000 evra."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "5. Zlatno pravilo budžeta: Ne trošite svih 15.000 evra na sam automobil"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Najveća greška kupaca sa budžetom od 14.000 ili 15.000 evra je kupovina vozila za poslednji evro iz štednje. Čim preuzmete ključeve, čekaju vas registracija (ili prenos vlasništva kod kupovine od fizičkog lica), nulti mali servis, eventualne nove gume ili kočnice i provera ulja u automatskom menjaču. Realan rezervni fond od 700 do 1.200 evra čini razliku između bezbrižne kupovine i stresa u prvom mesecu."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Pre konačne odluke uporedite tačne troškove prvih ulaganja u našem vodiču za "
+        },
+        {
+          "type": "link",
+          "href": "/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka",
+          "text": "prvih 30 dana i skrivene troškove"
+        },
+        {
+          "type": "text",
+          "text": ", proverite oznake menjača u tekstu o "
+        },
+        {
+          "type": "link",
+          "href": "/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic",
+          "text": "automatskim menjačima u polovnjaku"
+        },
+        {
+          "type": "text",
+          "text": ", i pregledajte sva proverena vozila sa auto-placeva u našoj "
+        },
+        {
+          "type": "link",
+          "href": "/sr/inventory",
+          "text": "aktuelnoj ponudi polovnih automobila"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    }
+  ]
+}

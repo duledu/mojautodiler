@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Svaki put kada se u Srbiji pomene tehnički pregled i merenje izduvnih gasova, među kupcima polovnih dizelaša nastaje ista dilema: da li smem da kupim automobil kojem su ugašeni DPF, EGR ili AdBlue, i koliko će me koštati ako taj sistem otkaže mesec dana posle registracije?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "U ovom vodiču donosimo tačnu sliku propisa u Srbiji pred primenu najstrožih ekoloških normi 5. jula 2027. godine, realne cene čišćenja, popravke i zamene u srpskim servisima u evrima, kao i kratku OBD2 proveru kojom za pet minuta možete sprečiti račun od preko 1.000 evra."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "1. Šta važi na tehničkom pregledu danas, a šta od 5. jula 2027. godine?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Iako se izduvni gasovi na linijama tehničkog pregleda u Srbiji redovno mere i očitavaju preko OBD priključka, primena najstrožih eliminacionih odredbi Pravilnika o podeli motornih vozila koje se odnose na obavezno postojanje i ispravnost fabričkog katalizatora i DPF filtera zvanično je odložena do 5. jula 2027. godine."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "U praksi to znači da danas automobil sa skinutim DPF filterom obično prolazi registraciju ako ne izbacuje vidljiv gust crni dim, ali za kupca polovnjaka to je kratkoročna uteha. Ako kupujete Euro 5 ili Euro 6 dizelaša iz 2015. do 2020. godine kojeg planirate da vozite duže od godinu i po dana, vozilo sa isečenim izduvom ili lošim softverom postaje direktan rizik pred leto 2027, ali i ozbiljan problem prilikom sledeće prodaje."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "2. DPF filter (filter čestica čađi): Kada čišćenje pomaže, a kada ne?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "DPF filter nije kvarljiv sam po sebi, već je projektovan da zadržava čađ u gradskoj vožnji i sagoreva je tokom duže vožnje pod višom temperaturom izduva (aktivna regeneracija). Problem u Srbiji nastaje kada kupac uzme moderan dizel za dnevne relacije od tri do pet kilometara po gradu, pa proces regeneracije biva prekinut pet puta zaredom."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        [
+          { "type": "text", "text": "Hemijsko ili mašinsko pranje (50 do 150 EUR): ", "bold": true },
+          { "type": "text", "text": "Ima smisla samo ako keramičko saće nije istopljeno i ako motor ne puni filter nesagorelim gorivom ili motornim uljem. Ako su dizne ili turbina loše, oprani DPF će se zapušiti ponovo za 3.000 kilometara." }
+        ],
+        [
+          { "type": "text", "text": "Zamenski (aftermarket) DPF (200 do 500 EUR): ", "bold": true },
+          { "type": "text", "text": "Povoljnija opcija ako je stari filter fizički izvađen pre nego što ste kupili vozilo, ali kvalitet varira od proizvođača do proizvođača." }
+        ],
+        [
+          { "type": "text", "text": "Originalni fabrički DPF (800 do 2.000+ EUR): ", "bold": true },
+          { "type": "text", "text": "Najskuplji scenario, zbog čega su prethodni vlasnici najčešće i sekli kućište filtera umesto zamene." }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "3. EGR ventil: Tihi uzrok gubitka snage i zapušenog usisa"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "EGR ventil vraća deo ohlađenih izduvnih gasova nazad u usisnu granu kako bi snizio temperaturu sagorevanja i emisiju azotnih oksida. U spoju sa uljnim parama iz oduška motora, čađ vremenom stvara gust talog koji zaglavljuje klapnu ventila u otvorenom ili zatvorenom položaju."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Simptomi su karakteristično štucanje na oko 1.500 do 2.000 obrtaja, ulazak u bezbedni režim rada bez snage, paljenje Check Engine lampice i crni dim pri naglom dodavanju gasa. Čišćenje ultrazvukom i skidanje naslaga košta 30 do 70 evra, dok nov kvalitetan EGR ventil za najčešće dizelaše u Srbiji (VW 2.0 TDI, BMW B47, Fiat 1.6/2.0 MultiJet) košta od 70 do 250 evra plus ruke majstora, a kod nekih modela sa integrisanim hladnjakom EGR-a i preko 350 evra."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "4. AdBlue (SCR) na Euro 6 dizelima: Zamka odbrojavanja kilometara"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Kod dizelaša sa Euro 6 normom (mahom od 2015. godine nadalje, uključujući Passat B8, Audi A4 B9, Peugeot/Citroen BlueHDi, BMW i Mercedes modele) ugrađen je AdBlue sistem sa rezervoarom rastvora uree, pumpom, grejačem i NOx senzorom. Njegov najveći problem nije sama tečnost koja je jeftina, već kristalizacija uree tokom zime (ispod -11 °C) ili kada vozilo dugo stoji na placu."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Kada otkaže pumpa u rezervoaru ili NOx senzor, na tabli počinje odbrojavanje: najčešće imate 800 do 1.000 kilometara da otklonite grešku, nakon čega kompjuter trajno blokira paljenje motora. Zamena kompletnog modula rezervoara i pumpe u servisu košta od 300 do preko 1.000 evra, zbog čega se mnogi vlasnici odlučuju za gašenje softvera (100 do 250 evra), što kupca opet ostavlja sa nelegalno prepravljenim vozilom pred tehničke preglede u 2027. godini."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Sistem",
+        "Tipičan kvar na polovnjaku",
+        "Čišćenje / manja popravka",
+        "Zamena dela u Srbiji (procena)"
+      ],
+      "rows": [
+        [
+          "DPF filter",
+          "Zapušenje čađi ili pepelom, senzor diferencijalnog pritiska",
+          "50 do 150 EUR (pranje + senzor)",
+          "200 do 500 EUR (zamenski) / 800 do 2.000+ EUR (original)"
+        ],
+        [
+          "EGR ventil",
+          "Zaglavljena klapna od čađi, curenje hladnjaka EGR-a",
+          "30 do 70 EUR (čišćenje)",
+          "70 do 250 EUR (ventil) / 250 do 450 EUR (sa hladnjakom)"
+        ],
+        [
+          "AdBlue (SCR)",
+          "Kristalizacija uree, pumpa u rezervoaru, NOx senzor",
+          "40 do 90 EUR (ispiranje dizne i reset)",
+          "300 do 1.000+ EUR (modul pumpe / senzor)"
+        ]
+      ],
+      "caption": "Orijentacioni raspon troškova popravke ekoloških sistema na dizel motorima u servisima u Srbiji."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "5. Kako na placu proveriti da li su DPF, EGR i AdBlue fabrički aktivni?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Ne verujte rečenici prodavca: „Sve je fabrički, ništa nije dirano“ niti suprotnoj priči: „DPF je ugašen, sada ide bolje i nikad nećeš imati brige“. Pre kupovine pogledajte ove četiri stvari:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "style": "ordered",
+      "items": [
+        [
+          { "type": "text", "text": "Prst u izduvnu cev (auspuh): ", "bold": true },
+          { "type": "text", "text": "Na Euro 5 i Euro 6 dizelu sa ispravnim DPF filterom unutrašnjost završetka auspuha mora biti gotovo čista ili tek blago sivkasta. Gust sloj suve crne gareži na prstu gotovo sigurno znači da je DPF izvađen ili da je keramičko saće napuklo." }
+        ],
+        [
+          { "type": "text", "text": "OBD2 čitanje udaljenosti od poslednje regeneracije: ", "bold": true },
+          { "type": "text", "text": "Ako na dijagnostici vidite da je regeneracija bila pre 15 ili 25 kilometara, a napunjenost pepelom (Oil Ash Volume) je blizu fabričkog limita, sistem se guši." }
+        ],
+        [
+          { "type": "text", "text": "Provera „Readiness“ statusa na OBD2 skeneru: ", "bold": true },
+          { "type": "text", "text": "Ako prodavac obriše greške neposredno pre vašeg dolaska, monitori spremnosti (Readiness monitors) za EGR, DPF i katalizator prikazivaće status „Not Ready / Incomplete“." }
+        ],
+        [
+          { "type": "text", "text": "Vizuelni pregled lonca DPF-a na dizalici: ", "bold": true },
+          { "type": "text", "text": "Sveži varovi sa gornje ili bočne strane metalnog kućišta odaju da je filter fizički isečen i ponovo zatvoren." }
+        ]
+      ]
+    },
+    {
+      "type": "blockquote",
+      "children": [
+        {
+          "type": "text",
+          "text": "### 🔍 carVertical partnerska provera istorije vozila\nProblemi sa DPF filterom i AdBlue pumpom retko se javljaju na stvarnih 90.000 kilometara, ali su redovna pojava iznad 220.000 kilometara. Ako automobil iz uvoza na tabli ima 148.000 km, a DPF je već sečen ili prepun pepela, velika je verovatnoća da je kilometraža vraćena.\n"
+        },
+        {
+          "type": "text",
+          "text": "Šta izveštaj može otkriti:",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "\n- Istorijske zapise kilometraže pre dolaska u Srbiju\n- Podatke o prethodnoj registraciji i upotrebi u flotama ili gradskim službama\n- Informacije o udesima i oštećenjima donjeg stroja ili izduvnog sistema\n- Fabričku specifikaciju motora i emisijskog standarda\n🎁 "
+        },
+        {
+          "type": "text",
+          "text": "Poseban popust za posetioce MojAutoDiler portala:",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "\nUnesite promotivni kod "
+        },
+        {
+          "type": "text",
+          "text": "MOJAUTODILER",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": " ili kliknite na partnerski link ispod i ostvarite "
+        },
+        {
+          "type": "text",
+          "text": "20% popusta",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": " na carVertical izveštaj.\n👉 "
+        },
+        {
+          "type": "link",
+          "href": "https://www.carvertical.deal/4FCPMH4/JRZRQN/?source_id=AFF&sub1=mojautodiler&sub2=blog",
+          "text": "Proverite istoriju vozila na carVertical portalu (20% popusta)",
+          "sponsored": true,
+          "openInNewTab": true
+        },
+        {
+          "type": "text",
+          "text": "\n"
+        },
+        {
+          "type": "text",
+          "text": "Dostupnost podataka zavisi od vozila i izvora.",
+          "italic": true
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "6. Zaključak: Kada uopšte vredi kupiti dizel polovnjaka?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Ako godišnje prelazite preko 15.000 kilometara i redovno vozite otvorenim putem ili auto-putem, ispravan Euro 5 ili Euro 6 dizel sa urednim DPF-om i AdBlue sistemom i dalje pruža najnižu potrošnju na dugim relacijama. Ali ako auto kupujete za gradske vožnje po pet kilometara dnevno, DPF i EGR će vam postati najskuplji deo održavanja i bolje je pogledati benzinca ili hibrid iz naše analize "
+        },
+        {
+          "type": "link",
+          "href": "/sr/blog/dizel-benzin-ili-hibrid-2027",
+          "text": "dizel, benzin ili hibrid: šta se najviše isplati kupiti"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "U svakom slučaju, pre kupovine uradite dijagnostiku i izračunajte rezervni budžet uz naš vodič za "
+        },
+        {
+          "type": "link",
+          "href": "/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka",
+          "text": "prvih 30 dana i skrivene troškove posle kupovine polovnjaka"
+        },
+        {
+          "type": "text",
+          "text": ", a proverene modele možete uporediti u aktuelnoj "
+        },
+        {
+          "type": "link",
+          "href": "/sr/inventory",
+          "text": "ponudi polovnih automobila"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    }
+  ]
+}
