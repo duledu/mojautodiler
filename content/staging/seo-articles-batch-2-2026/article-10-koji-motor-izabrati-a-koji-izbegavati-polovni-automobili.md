@@ -50,8 +50,6 @@ internalLinks:
     anchor: "Audi A4"
   - url: "/sr/model/bmw-x3"
     anchor: "BMW X3"
-  - url: "/sr/vehicle/bmw-x3-polovni-automobili"
-    anchor: "konkretan primer modela BMW X3 u našoj ponudi"
   - url: "/sr/vehicle/bmw-x1-2016"
     anchor: "BMW X1 iz 2016. godine sa novijom generacijom agregata"
   - url: "/sr/blog/dizel-benzin-ili-hibrid-2027"
@@ -161,7 +159,7 @@ Ipak, stručan savet za kupce u Srbiji glasi: **N47 nije motor za slepo izbegava
 
 ### BMW B47 (od druge polovine 2014/2015, 150 i 190 KS): Modularni naslednik koji menja igru
 
-Od sredine 2014. i tokom 2015. godine BMW uvodi potpuno novu modularnu porodicu **B47** (150 KS za 18d i 190 KS za 20d). Ovaj agregat nalazi se u redizajniranom X3 F25 LCI, novijem X3 G01, poznim primercima Serije 5 F10/F11 i modelu G30, kao i u automobilima kao što je [BMW X1 iz 2016. godine sa novijom generacijom agregata](/sr/vehicle/bmw-x1-2016). Ako razmatrate [konkretan primer modela BMW X3 u našoj ponudi](/sr/vehicle/bmw-x3-polovni-automobili), upravo provera oznake motora (N47 naspram B47) i servisnih zapisa određuje buduće troškove.
+Od sredine 2014. i tokom 2015. godine BMW uvodi potpuno novu modularnu porodicu **B47** (150 KS za 18d i 190 KS za 20d). Ovaj agregat nalazi se u redizajniranom X3 F25 LCI, novijem X3 G01, poznim primercima Serije 5 F10/F11 i modelu G30, kao i u automobilima kao što je [BMW X1 iz 2016. godine sa novijom generacijom agregata](/sr/vehicle/bmw-x1-2016). Ako razmatrate [ponudu modela BMW X3](/sr/model/bmw-x3), upravo provera oznake motora (N47 naspram B47) i servisnih zapisa određuje buduće troškove.
 
 B47 donosi neuporedivo tiši, uglađeniji rad i konstrukcijski ojačane lance i klizače, zbog čega su rani problemi sa pucanjem lanca praktično nestali. Ipak, ni ovaj motor nije bez obaveza za vlasnika:
 1. **Skratite zamenu ulja na 10.000 do 12.000 km:** Fabrički servisni intervali od 25.000 do 30.000 km glavni su neprijatelj svakog lanca i ležajeva radilice.

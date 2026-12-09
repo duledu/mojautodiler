@@ -16,6 +16,7 @@ interface ManifestArticle {
   metaDescription: string;
   canonicalUrl: string;
   featuredImage: string;
+  ogImage: string;
   featuredImageR2Key: string;
   featuredImageAlt: string;
   categorySlug: string;
@@ -120,6 +121,7 @@ async function run() {
       excerpt: item.excerpt,
       content: serialized,
       featuredImage: item.featuredImage,
+      ogImage: item.ogImage,
       featuredImageAlt: item.featuredImageAlt,
       featuredImageR2Key: item.featuredImageR2Key,
       seoTitle: item.seoTitle,
