@@ -6,7 +6,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Na srpskom tržištu polovnih automobila udeo vozila sa automatskim menjačem poslednjih godina raste brže nego ikada, ali je znanje kupaca o tome šta se zapravo nalazi ispod ručice menjača često ostalo na nivou od pre dvadeset godina. U oglasima za vozila uvezena iz Nemačke, Švajcarske ili Francuske gotovo svaka transmisija bez pedale kvačila nosi istu opštu oznaku: „automatik“."
+          "text": "Ako tražite automatski menjač u polovnom automobilu koji bez problema prelazi 300.000 kilometara uz redovnu zamenu ulja na 60.000 do 80.000 km (200 do 500 evra), birajte klasične hidrodinamičke transmisije poput ZF 8HP i Aisin ili mokri DSG (DQ250, DQ381, DQ500). Suvi DSG DQ200, stariji Audi Multitronic i zapušteni S-Tronic mnogo češće nose kvarove mehatronike i remont od 1.200 do 2.500 evra. U oglasima iz Nemačke, Švajcarske ili Francuske skoro svaka transmisija bez pedale kvačila nosi istu opštu oznaku: „automatik“."
         }
       ]
     },
@@ -24,16 +24,16 @@
       "children": [
         {
           "type": "text",
-          "text": "Zato je, jednako kao što pre kupovine analizirate "
+          "text": "Zato je, pre nego što pogledate aktuelnu "
         },
         {
           "type": "link",
-          "href": "/sr/blog/koji-motor-izabrati-a-koji-izbegavati-polovni-automobili",
-          "text": "koji motor izabrati a koji izbegavati kod polovnih automobila"
+          "href": "/sr/inventory",
+          "text": "ponudu proverenih polovnih automobila"
         },
         {
           "type": "text",
-          "text": ", neophodno da znate i tačnu oznaku menjača u vozilu koje gledate."
+          "text": ", neophodno da znate tačnu fabričku oznaku menjača u vozilu koje gledate."
         }
       ]
     },

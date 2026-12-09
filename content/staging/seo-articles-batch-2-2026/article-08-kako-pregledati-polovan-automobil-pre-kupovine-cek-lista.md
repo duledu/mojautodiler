@@ -3,10 +3,10 @@ id: "art-2026-008"
 trackingId: "BLOG-008"
 slug: "kako-pregledati-polovan-automobil-pre-kupovine-cek-lista"
 locale: "sr"
-title: "Automobil na oglasu izgleda besprekorno? Kako da ga sami pregledate za 15 minuta pre odlaska kod majstora"
+title: "Kako pregledati polovan automobil pre kupovine: Ček-lista od 15 minuta na placu"
 excerpt: "Praktičan petnaestominutni vodič i ček-lista za pregled polovnog automobila na placu ili kod vlasnika: hladan start, skriveni trikovi prodavaca, provera DPF-a, stakala, guma, elektronike i probna vožnja pre plaćanja servisa."
-seoTitle: "Kako Pregledati Polovan Automobil na Placu: Ček-Lista (15 Min)"
-metaDescription: "Idete da pogledate polovan auto? Pratite ček-listu od 15 minuta: hladan start, opran motor, oznake stakala, DPF test, probna vožnja i crveni alarmi."
+seoTitle: "Kako pregledati polovan automobil pre kupovine: ček-lista"
+metaDescription: "Praktična ček-lista za pregled polovnog automobila za 15 minuta: telefonski filter, stakla i gume na svetlu, hladan start, lampice, probna vožnja i alarmi."
 canonicalUrl: "https://www.mojautodiler.com/sr/blog/kako-pregledati-polovan-automobil-pre-kupovine-cek-lista"
 featuredImage: "/blog/kako-pregledati-polovan-automobil-cek-lista.webp"
 featuredImageAlt: "Kupac na auto-placu na dnevnom svetlu proverava motorni prostor i stanje polovnog automobila"
@@ -16,7 +16,7 @@ publishedAt: null
 categoryId: null
 categorySlug: "bezbednost-i-provera"
 categoryName: "Bezbednost i provera"
-primaryKeyword: "kako proveriti polovan auto"
+primaryKeyword: "kako pregledati polovan automobil pre kupovine"
 secondaryKeywords:
   - "pregled polovnog automobila pre kupovine"
   - "ček lista za kupovinu polovnjaka"
@@ -32,10 +32,8 @@ internalLinks:
     anchor: "kako prepoznati vraćenu kilometražu"
   - url: "/sr/blog/istorija-ostecenja-polovnih-automobila"
     anchor: "istoriji oštećenja polovnih automobila"
-  - url: "/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic"
-    anchor: "automatskim menjačima na polovnim automobilima"
-  - url: "/sr/blog/kupovina-na-ime-kupca-auto-plac-fizicko-lice-ili-uvoz"
-    anchor: "kupovini na ime kupca, na auto-placu ili od fizičkog lica"
+  - url: "/sr/kako-kupiti"
+    anchor: "korake bezbedne kupovine polovnog automobila"
   - url: "/sr/podela-odgovornosti"
     anchor: "podela odgovornosti pri kupovini i oglašavanju"
 affiliateCtaEnabled: true
@@ -48,9 +46,9 @@ affiliateDetails:
   disclaimer: "Dostupnost podataka zavisi od vozila i izvora."
 ---
 
-# Automobil na oglasu izgleda besprekorno? Kako da ga sami pregledate za 15 minuta pre odlaska kod majstora
+# Kako pregledati polovan automobil pre kupovine: Ček-lista od 15 minuta na placu
 
-Na fotografijama u oglasu skoro svaki polovni automobil izgleda odlično: sveže opran lak, crnilo na gumama, izglancana instrument tabla i opis u kojem dominiraju fraze „top stanje, bez ulaganja, sedi i vozi“. Problem nastaje kada krenete u obilazak placeva ili privatnih prodavaca i shvatite da svaki izlazak mobilnog dijagnostičara ili pregled u servisu na dizalici u Srbiji košta od **4.000 do 8.000 dinara** (oko 35 do 70 evra). Ako naslepo povedete majstora na pet automobila dok tražite pravi primerak, potrošićete od 200 do 350 evra samo na eliminaciju vozila koja je trebalo da odbacite sami za deset minuta.
+Polovan automobil na placu možete sami proveriti za 15 minuta u četiri jasna koraka pre nego što platite **4.000 do 8.000 dinara** (oko 35 do 70 evra) za izlazak dijagnostičara ili servis: telefonom zatražite VIN broj i hladan start, na dnevnom svetlu proverite zazore panela, stakla i DOT guma, pod haubom pregledajte tečnosti na hladnom motoru, a zatim testirajte lampice na kontaktu i menjač u kratkoj probnoj vožnji. Time štedite 200 do 350 evra na pregledima loših primeraka koji na slikama izgledaju „kao novi“.
 
 Brojke pokazuju zašto je inicijalni filter presudan. Prema podacima iz carVertical izveštaja za Srbiju (oktobar 2026), među analiziranim vozilima **43,7%** ima zabeleženu istoriju oštećenja sa prosečnom procenjenom vrednošću štete od **3.288 evra**, čak **74,0%** čine automobili iz uvoza, dok u istraživanjima komercijalnih i flotnih vozila **20,7%** proverenih primeraka pokazuje intenzivnu eksploataciju (preko 36.000 kilometara godišnje). Iako se ovi procenti odnose na uzorak vozila koja su korisnici proveravali putem izveštaja, jasno govore koliko se često stvarna prošlost razlikuje od teksta oglasa.
 
@@ -63,7 +61,7 @@ Zato je cilj ovog vodiča jednostavan: da vam damo proverenu **petnaestominutnu 
 Najveća ušteda dešava se pre nego što uopšte upalite svoj automobil ili kupite kartu za put do drugog grada. Pozovite prodavca i pre dogovora o gledanju postavite ova četiri konkretna pitanja:
 
 1. **„Možete li da mi pošaljete kompletan broj šasije (VIN) od 17 karaktera i fotografiju saobraćajne dozvole ili carinskih papira?“** Ozbiljan prodavac nema problem da prosledi VIN porukom. Izgovori tipa „nemam papire kod sebe“ ili „dođi pa gledaj na licu mesta“ u praksi najčešće skrivaju vraćenu kilometražu ili raniju havariju.
-2. **„Da li se auto vodi na vaše ime ili se prodaje na ime kupca sa placa, i koliko dugo je kod vas?“** Od ovog odgovora zavisi kolika su vaša zakonska prava nakon kupovine, pa preporučujemo da pre odlaska pročitate vodič o [kupovini na ime kupca, na auto-placu ili od fizičkog lica](/sr/blog/kupovina-na-ime-kupca-auto-plac-fizicko-lice-ili-uvoz).
+2. **„Da li se auto vodi na vaše ime ili se prodaje na ime kupca sa placa, i koliko dugo je kod vas?“** Od ovog odgovora zavisi kolika su vaša zakonska prava nakon kupovine, pa preporučujemo da pre odlaska pročitate [pravila i podelu odgovornosti pri kupovini](/sr/podela-odgovornosti).
 3. **„Da li se slažete da automobil pregledamo u nezavisnom servisu po mom izboru ili da dođe mobilni dijagnostičar pre kapare?“** Svako kategorično odbijanje nezavisne provere automatski briše oglas sa vaše liste.
 4. **Ključni zahtev na kraju razgovora:** Recite jasno i ljubazno: *„Molim vas nemojte paliti niti zagrevati automobil pre mog dolaska, želim da čujem hladan start.“* Reakcija sa druge strane žice (oklevanje, nervoza ili unapred spremljen izgovor da je auto „baš jutros morao na pranje“) odmah vam govori da li prodavac pokušava nešto da prikrije.
 
@@ -167,7 +165,7 @@ Dok stojite u mestu sa manuelnim menjačem, lagano pritisnite papučicu kvačila
 
 ### 2. Manuelni i automatski menjač
 - **Manuelni menjač:** Kvačilo treba da hvata u donjoj ili srednjoj trećini hoda, nikako na samom vrhu papučice. Ubacivanje u prvu, drugu i treću brzinu mora biti precizno bez krčanja sinhrona. U četvrtoj brzini pri oko 50 km/h pritisnite odlučnije gas: ako obrtaji naglo skoče dok brzina jedva raste, lamela proklizava.
-- **Automatski menjač (DSG, S-Tronic, ZF, Aisin):** U mestu lagano prebacujte ručicu kroz položaje P, R, N i D uz pritisnutu kočnicu. Svaki stepen mora se uključiti u roku od jedne sekunde, bez grubog trzaja ili metalnog udara. Tokom vožnje promene stepena pri laganom i srednjem gasu moraju biti gotovo neprimetne. Za specifične simptome po vrsti menjača i testove u vožnji pogledajte naš stručni vodič o [automatskim menjačima na polovnim automobilima](/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic).
+- **Automatski menjač (DSG, S-Tronic, ZF, Aisin):** U mestu lagano prebacujte ručicu kroz položaje P, R, N i D uz pritisnutu kočnicu. Svaki stepen mora se uključiti u roku od jedne sekunde, bez grubog trzaja ili metalnog udara. Tokom vožnje promene stepena pri laganom i srednjem gasu moraju biti gotovo neprimetne, a kod DSG i ZF menjača obavezno tražite dokaz da je ulje menjano na 60.000 do 80.000 km.
 
 ### 3. Test turbine (3. i 4. brzina od 1.800 do 3.200 obrtaja)
 Na sigurnom delu puta ili blagom usponu prebacite u treću ili četvrtu brzinu i ubrzajte odlučno od 1.800 do 3.200 obrtaja u minuti. Motor mora razvijati snagu ravnomerno, bez zastajkivanja („knedle“), bez crnog dima iza vozila i bez prodornog zviždanja nalik sireni. Ako auto pod punim opterećenjem naglo izgubi snagu i baci vas u bezbedni režim rada (Limp Mode), uzrok je najčešće zaglavljena promenljiva geometrija turbine, napuklo crevo interkulera ili problem na sistemu recirkulacije i filtera čestica.

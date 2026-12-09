@@ -6,7 +6,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Svaki put kada se u Srbiji pomene tehnički pregled i merenje izduvnih gasova, među kupcima polovnih dizelaša nastaje ista dilema: da li smem da kupim automobil kojem su ugašeni DPF, EGR ili AdBlue, i koliko će me koštati ako taj sistem otkaže mesec dana posle registracije?"
+          "text": "Ukratko: primena najstrožih odredbi na tehničkom pregledu u Srbiji za katalizatore i DPF sisteme zvanično je odložena do 5. jula 2027. godine („Službeni glasnik RS“, br. 53/2025), dok popravka kada sistem zakaže košta od 50 do 150 evra za pranje DPF-a ili EGR-a, do 800 do 2.000+ evra za nov fabrički DPF i 300 do 1.000+ evra za AdBlue pumpu i rezervoar."
         }
       ]
     },
@@ -34,7 +34,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Iako se izduvni gasovi na linijama tehničkog pregleda u Srbiji redovno mere i očitavaju preko OBD priključka, primena najstrožih eliminacionih odredbi Pravilnika o podeli motornih vozila koje se odnose na obavezno postojanje i ispravnost fabričkog katalizatora i DPF filtera zvanično je odložena do 5. jula 2027. godine."
+          "text": "Prema izmenama Pravilnika o podeli motornih i priključnih vozila i tehničkim uslovima za vozila u saobraćaju na putevima („Službeni glasnik RS“, br. 53/2025), puna primena najstrožih eliminacionih odredbi za postojanje i ispravnost katalizatora (kao i granice ovalnosti kočionih diskova od 20%) zvanično je odložena do 5. jula 2027. godine za vozila koja su prvi put registrovana u Srbiji do 5. jula 2021. godine. Izduvni gasovi se pritom već sada redovno mere na svakoj liniji tehničkog pregleda."
         }
       ]
     },
@@ -43,7 +43,7 @@
       "children": [
         {
           "type": "text",
-          "text": "U praksi to znači da danas automobil sa skinutim DPF filterom obično prolazi registraciju ako ne izbacuje vidljiv gust crni dim, ali za kupca polovnjaka to je kratkoročna uteha. Ako kupujete Euro 5 ili Euro 6 dizelaša iz 2015. do 2020. godine kojeg planirate da vozite duže od godinu i po dana, vozilo sa isečenim izduvom ili lošim softverom postaje direktan rizik pred leto 2027, ali i ozbiljan problem prilikom sledeće prodaje."
+          "text": "U praksi to znači da danas stariji registrovani dizel obično prolazi pregled ako zadovolji prelazne granice i nema vidljiv gust crni dim, ali za kupca polovnjaka to je kratkoročna uteha. Vozila iz svežeg uvoza prolaze i ABS/AMSS ispitivanje pre prve registracije u Srbiji, a ako kupujete Euro 5 ili Euro 6 dizelaša iz 2015. do 2020. godine kojeg planirate da vozite duže od godinu i po dana, automobil sa isečenim DPF-om ili ugašenim softverom postaje direktan pravni i finansijski rizik pred leto 2027."
         }
       ]
     },
@@ -305,12 +305,12 @@
       "children": [
         {
           "type": "text",
-          "text": "U svakom slučaju, pre kupovine uradite dijagnostiku i izračunajte rezervni budžet uz naš vodič za "
+          "text": "U svakom slučaju, pre kupovine uradite dijagnostiku i izračunajte rezervni budžet uz našu "
         },
         {
           "type": "link",
-          "href": "/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka",
-          "text": "prvih 30 dana i skrivene troškove posle kupovine polovnjaka"
+          "href": "/sr/blog/cene-polovnih-automobila-u-srbiji-2026",
+          "text": "analizu cena polovnih automobila u Srbiji"
         },
         {
           "type": "text",
@@ -324,6 +324,73 @@
         {
           "type": "text",
           "text": "."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "7. Često postavljana pitanja (FAQ)"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Da li polovnjak bez DPF-a prolazi tehnički pregled pre 5. jula 2027.?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Vozila prvi put registrovana u Srbiji do 5. jula 2021. imaju prelazno odlaganje najstrožih eliminacionih normi do 5. jula 2027, pod uslovom da prođu vizuelni pregled i aktuelno merenje izduvnih gasova. Međutim, vraćanje izvađenog DPF-a naknadno može koštati 500 do 2.000+ evra."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Da li mašinsko pranje DPF filtera rešava problem trajno?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Pomaže samo ako keramičko jezgro nije fizički oštećeno i ako prethodno otklonite uzrok zapušavanja (loše dizne, neispravan EGR ili termostat koji ne dozvoljava regeneraciju)."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Šta uraditi kada se pojavi AdBlue odbrojavanje kilometara?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Prvo dopunite kvalitetan AdBlue rastvor ako je nizak nivo, a ako odbrojavanje ostane aktivno obavezno posetite servis na OBD dijagnostiku pre nego što brojač stigne do 0 km i blokira startovanje motora."
         }
       ]
     }

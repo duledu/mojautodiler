@@ -3,10 +3,10 @@ id: "art-2026-007"
 trackingId: "BLOG-007"
 slug: "automatski-menjac-polovni-automobili-dsg-zf-s-tronic"
 locale: "sr"
-title: "Automatski menjač u polovnjaku: Koji prelazi 300.000 km, a čiji kvar košta 2.000 evra?"
+title: "Automatski menjač u polovnim automobilima: Koji prelazi 300.000 km, a čiji remont košta 2.000 evra?"
 excerpt: "Detaljan tehnički vodič kroz automatske menjače u polovnim automobilima na tržištu Srbije: razlika između suvog DQ200 i mokrih DSG menjača, ZF 8HP, S-Tronic, Multitronic, 7G/9G-Tronic, Aisin, cene servisa i test u vožnji."
-seoTitle: "Automatski Menjač u Polovnjaku: DSG, S-Tronic i ZF Cene Kvarova"
-metaDescription: "Kupujete polovnjaka sa automatskim menjačem? Pogledajte oznake (DQ200, DQ250, DQ381, ZF 8HP, S-Tronic), cene remonta u Srbiji i test na probnoj vožnji."
+seoTitle: "Automatski menjač u polovnim automobilima: DSG, ZF i cene"
+metaDescription: "Koji automatski menjač birati u polovnjaku? Uporedite suvi DQ200, mokri DQ250/DQ381, ZF 8HP i S-Tronic, cene servisa i remonta u Srbiji i test u vožnji."
 canonicalUrl: "https://www.mojautodiler.com/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic"
 featuredImage: "/blog/automatski-menjac-polovni-automobili-dsg-zf.webp"
 featuredImageAlt: "Ručica savremenog automatskog menjača u kabini polovnog automobila spremnog za probnu vožnju"
@@ -47,8 +47,8 @@ internalLinks:
     anchor: "BMW 520d iz 2017. godine"
   - url: "/sr/vehicle/polovni-automobili-vw-golf-6-1-6-tdi-uvoz-nemacka"
     anchor: "VW Golf 6 1.6 TDI iz uvoza"
-  - url: "/sr/blog/koji-motor-izabrati-a-koji-izbegavati-polovni-automobili"
-    anchor: "koji motor izabrati a koji izbegavati kod polovnih automobila"
+  - url: "/sr/inventory"
+    anchor: "ponudu proverenih polovnih automobila"
   - url: "/sr/blog/vracena-kilometraza-kako-prepoznati-prevaru"
     anchor: "vraćena kilometraža i kako prepoznati prevaru"
 affiliateCtaEnabled: true
@@ -61,13 +61,13 @@ affiliateDetails:
   disclaimer: "Dostupnost podataka zavisi od vozila i izvora."
 ---
 
-# Automatski menjač u polovnjaku: Koji prelazi 300.000 km, a čiji kvar košta 2.000 evra?
+# Automatski menjač u polovnim automobilima: Koji prelazi 300.000 km, a čiji remont košta 2.000 evra?
 
-Na srpskom tržištu polovnih automobila udeo vozila sa automatskim menjačem poslednjih godina raste brže nego ikada, ali je znanje kupaca o tome šta se zapravo nalazi ispod ručice menjača često ostalo na nivou od pre dvadeset godina. U oglasima za vozila uvezena iz Nemačke, Švajcarske ili Francuske gotovo svaka transmisija bez pedale kvačila nosi istu opštu oznaku: „automatik“.
+Ako tražite automatski menjač u polovnom automobilu koji bez problema prelazi 300.000 kilometara uz redovnu zamenu ulja na 60.000 do 80.000 km (200 do 500 evra), birajte klasične hidrodinamičke transmisije poput ZF 8HP i Aisin ili mokri DSG (DQ250, DQ381, DQ500). Suvi DSG DQ200, stariji Audi Multitronic i zapušteni S-Tronic mnogo češće nose kvarove mehatronike i remont od 1.200 do 2.500 evra. U oglasima iz Nemačke, Švajcarske ili Francuske skoro svaka transmisija bez pedale kvačila nosi istu opštu oznaku: „automatik“.
 
 U praksi, ta jedna reč pokriva tri konstruktivno potpuno različite tehnologije. Jedan automatski menjač bez problema prelazi 350.000 kilometara u gradskim uslovima uz redovan servis ulja, dok drugi već oko 140.000 kilometara može zahtevati popravku mehatronike, zamenu duplog kvačila ili kompletan remont od 1.500 do 2.500 evra. Razlika retko zavisi samo od brenda automobila. Najčešće zavisi od tačne fabričke oznake menjača, motora sa kojim je uparen i toga da li je prethodni vlasnik verovao u opasan mit o „doživotnom ulju“.
 
-Zato je, jednako kao što pre kupovine analizirate [koji motor izabrati a koji izbegavati kod polovnih automobila](/sr/blog/koji-motor-izabrati-a-koji-izbegavati-polovni-automobili), neophodno da znate i tačnu oznaku menjača u vozilu koje gledate.
+Zato je, pre nego što pogledate aktuelnu [ponudu proverenih polovnih automobila](/sr/inventory), neophodno da znate tačnu fabričku oznaku menjača u vozilu koje gledate.
 
 ---
 

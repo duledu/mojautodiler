@@ -3,10 +3,10 @@ id: "art-2026-009"
 trackingId: "BLOG-009"
 slug: "prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka"
 locale: "sr"
-title: "Prvih 30 dana sa polovnjakom: Koliko stvarno koštaju veliki servis, registracija i skrivena ulaganja u 2026?"
+title: "Troškovi posle kupovine polovnog automobila: Prvi servis, registracija i skrivena ulaganja u 2026"
 excerpt: "Kompletna finansijska računica za prvih mesec dana nakon kupovine polovnog automobila u Srbiji: cene malog i velikog servisa po tipu motora, registracija u 2026, zamena lanca, gume, kočnice i kolika vam je rezervna koverta zaista potrebna."
-seoTitle: "Troškovi Posle Kupovine Polovnjaka 2026: Servis i Registracija"
-metaDescription: "Imate 10.000 € za auto? Ne trošite ceo budžet na oglas. Pogledajte tačne cene velikog servisa, registracije u 2026, guma i rezervnog fonda u Srbiji."
+seoTitle: "Prvi servis i troškovi posle kupovine polovnjaka 2026"
+metaDescription: "Za prvih 30 dana posle kupovine polovnjaka odvojite 900 do 1.500 EUR: cene malog i velikog servisa, registracije u Srbiji 2026, prenosa, guma i rezerve."
 canonicalUrl: "https://www.mojautodiler.com/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka"
 featuredImage: "/blog/prvi-servis-troskovi-posle-kupovine-polovnjaka-2026.webp"
 featuredImageAlt: "Polovan automobil na stubnoj dizalici u urednom auto-servisu tokom prvog preventivnog servisa nakon kupovine"
@@ -32,10 +32,6 @@ internalLinks:
     anchor: "analizu cena polovnih automobila u Srbiji za 2026. godinu"
   - url: "/sr/blog/dizel-benzin-ili-hibrid-2027"
     anchor: "detaljno poređenje dizela, benzinaca i hibrida"
-  - url: "/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic"
-    anchor: "vodič za održavanje automatskih menjača"
-  - url: "/sr/blog/koji-motor-izabrati-a-koji-izbegavati-polovni-automobili"
-    anchor: "pregled pouzdanih i rizičnih motora na tržištu"
   - url: "/sr/model/audi-a4"
     anchor: "model Audi A4"
   - url: "/sr/cars/bmw"
@@ -48,9 +44,9 @@ affiliateCtaEnabled: false
 affiliatePlacement: "none"
 ---
 
-# Prvih 30 dana sa polovnjakom: Koliko stvarno koštaju veliki servis, registracija i skrivena ulaganja u 2026?
+# Troškovi posle kupovine polovnog automobila: Prvi servis, registracija i skrivena ulaganja u 2026
 
-Najčešća finansijska greška pri kupovini polovnog automobila u Srbiji ne dešava se na tehničkom pregledu ni na oglasima, već u trenutku kada kupac odluči da potroši poslednji evro na samu cenu vozila.
+Posle kupovine polovnog automobila u Srbiji za prvih 30 dana realno treba da odvojite 10% do 15% ukupnog budžeta, odnosno oko 900 do 1.500 evra za prosečan auto srednje klase: prva registracija i tehnički pregled koštaju 280 do 420 evra (do 2.000 cm³), mali i veliki servis bez potvrđene fakture još 420 do 700 evra, a ostatak pokriva prenos od 2,5% (ako kupujete od fizičkog lica), gume ili kočnice. Najčešća finansijska greška dešava se kada kupac potroši poslednji evro na samu cenu vozila.
 
 Scenario je uvek sličan: uštedeli ste 10.000 evra, pronašli uredan porodični automobil oglašen za 9.900 evra i spustili cenu na 9.500 evra. Zadovoljni što ste uštedeli 400 evra, već u prvih deset dana shvatate da registracija i prve tablice koštaju oko 360 evra, da prodavac nema fakturu za zamenu zupčastog kaiša pa morate uraditi veliki i mali servis za još 450 evra, a da su prednje gume na granici zakonskog minimuma i traže ulaganje od 250 do 350 evra. Umesto uživanja u novom automobilu, prvih mesec dana pretvara se u finansijski pritisak i odlaganje neophodnih radova.
 
@@ -137,11 +133,11 @@ Za najtraženije agregate na srpskom tržištu, poput Volkswagen i Škoda motora
 Mnogi kupci biraju automobil sa pogonskim lancem verujući da time izbegavaju veliki servis. U praksi, moderni lanci se rastežu, plastični klizači se troše, a hidraulični zatezači popuštaju obično između 160.000 i 220.000 km. Kada na hladnom jutarnjem startu čujete metalni zveket u trajanju od dve do tri sekunde, zamena je hitna:
 
 - **Zadnji lanci (BMW N47 / B47 i Mercedes OM651):** Kod ovih popularnih motora lanac je smešten sa zadnje strane bloka, do samog menjača. Da bi se zamenili lanci, lančanici i klizači, neophodno je vađenje motora ili spuštanje menjača i prednjeg mosta. Zbog velikog broja radnih sati, ova intervencija košta **600 do 1.000+ EUR** (često i više ako se istovremeno menjaju i semerinzi ili nosači motora).
-- **Posebna zamka za godišta 2018 do februara 2023 (1.5 BlueHDi):** Kod dizel motora 1.5 BlueHDi (Peugeot, Citroën, Opel, DS) proizvedenih u tom periodu, fabrika je ugrađivala tanji lanac bregastih osovina od **7 mm**, sklon istezanju i pucanju bez dugog upozorenja. Kompletna preventivna konverzija na fabrički ojačani lanac od **8 mm** zahteva i novi gornji poklopac bregastih (deklu), nove bregaste, zatezače i prateći veliki servis zupčastim kaišem, što u Srbiji u 2026. košta **1.000 do 1.600 EUR**. Pre kupovine vozila sa ovim motorom obavezno pročitajte naš [pregled pouzdanih i rizičnih motora na tržištu](/sr/blog/koji-motor-izabrati-a-koji-izbegavati-polovni-automobili).
+- **Posebna zamka za godišta 2018 do februara 2023 (1.5 BlueHDi):** Kod dizel motora 1.5 BlueHDi (Peugeot, Citroën, Opel, DS) proizvedenih u tom periodu, fabrika je ugrađivala tanji lanac bregastih osovina od **7 mm**, sklon istezanju i pucanju bez dugog upozorenja. Kompletna preventivna konverzija na fabrički ojačani lanac od **8 mm** zahteva i novi gornji poklopac bregastih (deklu), nove bregaste, zatezače i prateći veliki servis zupčastim kaišem, što u Srbiji u 2026. košta **1.000 do 1.600 EUR**. Pre kupovine vozila sa ovim motorom obavezno proverite fabričku oznaku i datum proizvodnje, a tip pogona uporedite u analizi [dizel, benzin ili hibrid](/sr/blog/dizel-benzin-ili-hibrid-2027).
 
 ### Servis automatskog menjača
 
-Ako ste kupili vozilo sa automatskim menjačem i nemate dokaz da je ulje menjano na intervalu od 60.000 do 80.000 km, preventivni servis menjača treba uvrstiti u plan za prvi mesec. Zamena ulja i filtera kreće se od **180 do 600 EUR**: kod šestostepenih i sedmostepenih DSG menjača sa mokrim kvačilom račun je bliži rasponu od 180 do 320 EUR, dok kod osmostepenih ZF 8HP transmisija sa plastičnim karterom u koji je integrisan filter i većom količinom specijalnog ulja cena dostiže 400 do 600 EUR. Sve detalje o intervalima i simptomima pročitajte u našem tekstu o tome šta obuhvata [vodič za održavanje automatskih menjača](/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic).
+Ako ste kupili vozilo sa automatskim menjačem i nemate dokaz da je ulje menjano na intervalu od 60.000 do 80.000 km, preventivni servis menjača treba uvrstiti u plan za prvi mesec. Zamena ulja i filtera kreće se od **180 do 600 EUR**: kod šestostepenih i sedmostepenih DSG menjača sa mokrim kvačilom račun je bliži rasponu od 180 do 320 EUR, dok kod osmostepenih ZF 8HP transmisija sa plastičnim karterom u koji je integrisan filter i većom količinom specijalnog ulja cena dostiže 400 do 600 EUR. Uvek zatražite račune servisa menjača i uporedite modele u [aktuelnoj ponudi vozila](/sr/inventory).
 
 ---
 

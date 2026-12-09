@@ -6,7 +6,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Na fotografijama u oglasu skoro svaki polovni automobil izgleda odlično: sveže opran lak, crnilo na gumama, izglancana instrument tabla i opis u kojem dominiraju fraze „top stanje, bez ulaganja, sedi i vozi“. Problem nastaje kada krenete u obilazak placeva ili privatnih prodavaca i shvatite da svaki izlazak mobilnog dijagnostičara ili pregled u servisu na dizalici u Srbiji košta od "
+          "text": "Polovan automobil na placu možete sami proveriti za 15 minuta u četiri jasna koraka pre nego što platite "
         },
         {
           "type": "text",
@@ -15,7 +15,7 @@
         },
         {
           "type": "text",
-          "text": " (oko 35 do 70 evra). Ako naslepo povedete majstora na pet automobila dok tražite pravi primerak, potrošićete od 200 do 350 evra samo na eliminaciju vozila koja je trebalo da odbacite sami za deset minuta."
+          "text": " (oko 35 do 70 evra) za izlazak dijagnostičara ili servis: telefonom zatražite VIN broj i hladan start, na dnevnom svetlu proverite zazore panela, stakla i DOT guma, pod haubom pregledajte tečnosti na hladnom motoru, a zatim testirajte lampice na kontaktu i menjač u kratkoj probnoj vožnji. Time štedite 200 do 350 evra na pregledima loših primeraka koji na slikama izgledaju „kao novi“."
         }
       ]
     },
@@ -128,8 +128,8 @@
           },
           {
             "type": "link",
-            "href": "/sr/blog/kupovina-na-ime-kupca-auto-plac-fizicko-lice-ili-uvoz",
-            "text": "kupovini na ime kupca, na auto-placu ili od fizičkog lica"
+            "href": "/sr/podela-odgovornosti",
+            "text": "pravila i podelu odgovornosti pri kupovini"
           },
           {
             "type": "text",
@@ -849,16 +849,7 @@
           },
           {
             "type": "text",
-            "text": " U mestu lagano prebacujte ručicu kroz položaje P, R, N i D uz pritisnutu kočnicu. Svaki stepen mora se uključiti u roku od jedne sekunde, bez grubog trzaja ili metalnog udara. Tokom vožnje promene stepena pri laganom i srednjem gasu moraju biti gotovo neprimetne. Za specifične simptome po vrsti menjača i testove u vožnji pogledajte naš stručni vodič o "
-          },
-          {
-            "type": "link",
-            "href": "/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic",
-            "text": "automatskim menjačima na polovnim automobilima"
-          },
-          {
-            "type": "text",
-            "text": "."
+            "text": " U mestu lagano prebacujte ručicu kroz položaje P, R, N i D uz pritisnutu kočnicu. Svaki stepen mora se uključiti u roku od jedne sekunde, bez grubog trzaja ili metalnog udara. Tokom vožnje promene stepena pri laganom i srednjem gasu moraju biti gotovo neprimetne, a kod DSG i ZF menjača obavezno tražite dokaz da je ulje menjano na 60.000 do 80.000 km."
           }
         ]
       ]

@@ -6,7 +6,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Svaki kupac polovnog automobila u Srbiji bar jednom se našao u istoj situaciji: stojite na auto-placu ili na parkingu ispred zgrade prodavca, automobil je sveže opran, sunce udara pod nezgodnim uglom, a u glavi vam se motaju desetine stvari koje znate da treba da proverite, ali u žurbi pola njih zaboravite. Upravo tu prazninu između amaterskog „gledanja golim okom“ i skupog izlaska majstora na teren pokušavaju da popune novi digitalni asistenti sa veštačkom inteligencijom, među kojima je i "
+          "text": "Kratak odgovor je ne: Used Cars Doctor ne može da zameni mehaničara, dizalicu i OBD2 dijagnostiku, ali kao vođeni AI asistent na srpskom jeziku pomaže kupcu bez iskustva da na placu ne preskoči vidljive mane pre nego što plati izlazak majstora. Svaki kupac polovnog automobila u Srbiji bar jednom se našao na parkingu gde u žurbi zaboravi pola važnih provera, a upravo tu prazninu između gledanja golim okom i servisa pokušavaju da popune alati poput "
         },
         {
           "type": "link",
@@ -352,12 +352,12 @@
       "children": [
         {
           "type": "text",
-          "text": "Koristite ga kao prvi terenski filter uz našu "
+          "text": "Koristite ga kao prvi terenski filter uz naš "
         },
         {
           "type": "link",
-          "href": "/sr/blog/kako-pregledati-polovan-automobil-pre-kupovine-cek-lista",
-          "text": "petnaestominutnu ček-listu za pregled polovnog automobila"
+          "href": "/sr/podela-odgovornosti",
+          "text": "pravila o podeli odgovornosti pri kupovini polovnog automobila"
         },
         {
           "type": "text",
@@ -389,6 +389,73 @@
         {
           "type": "text",
           "text": "."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [
+        {
+          "type": "text",
+          "text": "6. Često postavljana pitanja (FAQ)"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Da li je Used Cars Doctor potpuno besplatan?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Sajt poziva korisnike da počnu besplatno nakon prijave, ali iz uslova korišćenja vidi se da koristi model kredita (Stripe na webu i Google Play Billing na Androidu), pri čemu se dodatne opcije poput PDF izveštaja naplaćuju unutar naloga."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Da li AI pregled preko telefona zamenjuje carVertical proveru po VIN broju?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Ne. AI analizira fotografije koje sami napravite na licu mesta i ne može videti istorijska očitavanja kilometraže, stare zapisnike osiguranja ni taksi prošlost iz inostranstva, pa su ova dva alata dopuna jedan drugom."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "children": [
+        {
+          "type": "text",
+          "text": "Kome se ova aplikacija najviše isplati pri kupovini polovnog auta?"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "children": [
+        {
+          "type": "text",
+          "text": "Najkorisnija je kupcima bez mehaničarskog iskustva kao disciplinovana digitalna lista za prvi krug gledanja vozila, pre nego što izdvoje 35 do 70 evra za servisni pregled i OBD2 dijagnostiku."
         }
       ]
     }

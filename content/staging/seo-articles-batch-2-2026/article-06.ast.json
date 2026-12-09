@@ -6,7 +6,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Na domaćem tržištu polovnih automobila u 2026. godini dva naizgled identična primerka istog godišta i motora mogu imati razliku u traženoj ceni od 500 do 1.200 evra, isključivo zbog kanala prodaje. Jedan stoji na auto-placu sa oznakom "
+          "text": "Kupovina automobila "
         },
         {
           "type": "text",
@@ -15,7 +15,7 @@
         },
         {
           "type": "text",
-          "text": ", drugi prodaje registrovani vlasnik iz susednog grada, a treći na nemačkom portalu deluje primamljivo jeftinije pre nego što na tu cifru dodate prevoz, dažbine i carinske takse."
+          "text": " sa registrovanog auto-placa najčešće je najbrža i pravno najsigurnija opcija u Srbiji: porez na prenos apsolutnih prava je 0 dinara, a po Zakonu o zaštiti potrošača imate zakonsku saobraznost od 2 godine (ugovorom skrativu na najmanje 1 godinu, dok je klauzula „u viđenom stanju“ za trgovce ništavna). Kupovina od fizičkog lica nosi 2,5% poreza na prenos i nema saobraznost, dok se samostalni uvoz iz EU finansijski retko isplati ispod 20.000 evra. Na domaćem tržištu u 2026. dva ista primerka zbog kanala prodaje često imaju razliku u ceni od 500 do 1.200 evra."
         }
       ]
     },
@@ -812,12 +812,12 @@
         },
         {
           "type": "text",
-          "text": " kako biste isključili lizing ili bankarsku zalogu, i pratite našu "
+          "text": " kako biste isključili lizing ili bankarsku zalogu, i pratite naš "
         },
         {
           "type": "link",
-          "href": "/sr/blog/kako-pregledati-polovan-automobil-pre-kupovine-cek-lista",
-          "text": "detaljnu ček-listu za pregled automobila pre kupovine"
+          "href": "/sr/blog/vracena-kilometraza-kako-prepoznati-prevaru",
+          "text": "vodič za proveru kilometraže i prepoznavanje prevare"
         },
         {
           "type": "text",
@@ -1575,8 +1575,8 @@
         },
         {
           "type": "link",
-          "href": "/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka",
-          "text": "računici za prvi servis i skrivene troškove nakon kupovine"
+          "href": "/sr/blog/cene-polovnih-automobila-u-srbiji-2026",
+          "text": "aktuelnim kretanjima cena polovnih automobila u Srbiji"
         },
         {
           "type": "text",

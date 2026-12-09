@@ -3,10 +3,10 @@ id: "art-2026-006"
 trackingId: "BLOG-006"
 slug: "kupovina-na-ime-kupca-auto-plac-fizicko-lice-ili-uvoz"
 locale: "sr"
-title: "Kupovina „na ime kupca“, od vlasnika ili samostalni uvoz: Gde zaista prolazite jeftinije i sigurnije u 2026?"
+title: "Kupovina automobila „na ime kupca“, od vlasnika ili samostalni uvoz: Šta je isplativije i sigurnije?"
 excerpt: "Detaljno poređenje kupovine polovnog automobila „na ime kupca“ sa auto-placa, od fizičkog lica i kroz samostalni uvoz iz EU u 2026. godini: porezi, formula na eUpravi, zakonska saobraznost i skriveni rizici."
-seoTitle: "Šta Znači „Na Ime Kupca“? Plac, Vlasnik ili Uvoz 2026"
-metaDescription: "Šta tačno znači „na ime kupca“, kada ne plaćate porez od 2,5%, kolika je zakonska saobraznost na auto-placu i da li se u 2026. isplati samostalni uvoz iz EU."
+seoTitle: "Kupovina automobila na ime kupca: plac, vlasnik ili uvoz"
+metaDescription: "Kupovina na ime kupca donosi 0 din poreza na prenos i bar 1 godinu saobraznosti. Uporedite auto-plac, fizičko lice (2,5% poreza) i samostalni uvoz iz EU."
 canonicalUrl: "https://www.mojautodiler.com/sr/blog/kupovina-na-ime-kupca-auto-plac-fizicko-lice-ili-uvoz"
 featuredImage: "/blog/kupovina-na-ime-kupca-auto-plac-uvoz-2026.webp"
 featuredImageAlt: "Poređenje dokumentacije, ključeva i uvoznih papira pri kupovini polovnog automobila u Srbiji"
@@ -16,7 +16,7 @@ publishedAt: null
 categoryId: null
 categorySlug: "saveti-za-kupovinu"
 categoryName: "Saveti za kupovinu"
-primaryKeyword: "na ime kupca"
+primaryKeyword: "kupovina automobila na ime kupca"
 secondaryKeywords:
   - "kupovina automobila sa auto placa"
   - "auto plac ili fizičko lice"
@@ -34,10 +34,10 @@ internalLinks:
     anchor: "saradnji za transparentne auto-placeve"
   - url: "/sr/blog/polovni-automobili-iz-svajcarske"
     anchor: "vodič za polovne automobile iz Švajcarske"
-  - url: "/sr/blog/kako-pregledati-polovan-automobil-pre-kupovine-cek-lista"
-    anchor: "detaljnu ček-listu za pregled automobila pre kupovine"
-  - url: "/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka"
-    anchor: "računici za prvi servis i skrivene troškove nakon kupovine"
+  - url: "/sr/kako-kupiti"
+    anchor: "vodič za bezbednu kupovinu polovnog automobila"
+  - url: "/sr/blog/cene-polovnih-automobila-u-srbiji-2026"
+    anchor: "aktuelnim kretanjima cena polovnih automobila u Srbiji"
 affiliateCtaEnabled: true
 affiliatePlacement: "inline"
 affiliateDetails:
@@ -48,9 +48,9 @@ affiliateDetails:
   disclaimer: "Dostupnost podataka zavisi od vozila i izvora."
 ---
 
-# Kupovina „na ime kupca“, od vlasnika ili samostalni uvoz: Gde zaista prolazite jeftinije i sigurnije u 2026?
+# Kupovina automobila „na ime kupca“, od vlasnika ili samostalni uvoz: Šta je isplativije i sigurnije?
 
-Na domaćem tržištu polovnih automobila u 2026. godini dva naizgled identična primerka istog godišta i motora mogu imati razliku u traženoj ceni od 500 do 1.200 evra, isključivo zbog kanala prodaje. Jedan stoji na auto-placu sa oznakom **„na ime kupca“**, drugi prodaje registrovani vlasnik iz susednog grada, a treći na nemačkom portalu deluje primamljivo jeftinije pre nego što na tu cifru dodate prevoz, dažbine i carinske takse.
+Kupovina automobila **„na ime kupca“** sa registrovanog auto-placa najčešće je najbrža i pravno najsigurnija opcija u Srbiji: porez na prenos apsolutnih prava je 0 dinara, a po Zakonu o zaštiti potrošača imate zakonsku saobraznost od 2 godine (ugovorom skrativu na najmanje 1 godinu, dok je klauzula „u viđenom stanju“ za trgovce ništavna). Kupovina od fizičkog lica nosi 2,5% poreza na prenos i nema saobraznost, dok se samostalni uvoz iz EU finansijski retko isplati ispod 20.000 evra. Na domaćem tržištu u 2026. dva ista primerka zbog kanala prodaje često imaju razliku u ceni od 500 do 1.200 evra.
 
 Izbor kanala kupovine pritom nije samo pitanje uštede od stotinak evra na porezu. Prema podacima carVertical Indeksa transparentnosti tržišta objavljenim u oktobru 2026. godine (na uzorku od septembra 2025. do avgusta 2026), čak **74,0%** proverenih polovnih vozila u Srbiji potiče iz uvoza (uz blagi pad u odnosu na 76,6% iz 2025. godine), pri čemu sama Italija čini više od **20%** proverenih uvezenih automobila. Istovremeno, **43,7%** proverenih vozila u Srbiji imalo je zabeleženo oštećenje sa prosečnim iznosom štete od **3.288 evra**, dok je kod **3,98%** (oko 4%) utvrđena manipulisana kilometraža sa prosečnim vraćanjem od **72.963 km**, zbog čega kupci u proseku preplate vozilo za oko **6,6%**.
 
@@ -145,7 +145,7 @@ Deo kupaca i preprodavaca na domaćem tržištu i dalje pokušava da izbegne por
 - **Smrt registrovanog vlasnika:** Punomoćje prestaje da važi trenutkom smrti davaoca ovlašćenja, nakon čega vozilo ulazi u ostavinsku raspravu naslednika.
 - **Saobraćajne kazne i opoziv punomoćja:** Sve kazne sa kamera za brzinu, žute trake i parking servisa stižu na adresu upisanog vlasnika, koji u svakom trenutku može jednostrano opozvati punomoćje.
 
-Pre nego što fizičkom licu predate novac, obavezno besplatno proverite broj šasije u **Registru založnog prava na pokretnim stvarima i pravima pri Agenciji za privredne registre (APR)** kako biste isključili lizing ili bankarsku zalogu, i pratite našu [detaljnu ček-listu za pregled automobila pre kupovine](/sr/blog/kako-pregledati-polovan-automobil-pre-kupovine-cek-lista).
+Pre nego što fizičkom licu predate novac, obavezno besplatno proverite broj šasije u **Registru založnog prava na pokretnim stvarima i pravima pri Agenciji za privredne registre (APR)** kako biste isključili lizing ili bankarsku zalogu, i pratite naš [vodič za proveru kilometraže i prepoznavanje prevare](/sr/blog/vracena-kilometraza-kako-prepoznati-prevaru).
 
 ---
 
@@ -218,7 +218,7 @@ Iako su kroz *Program zaštite vazduha od 2022. do 2030. godine* najavljivana og
 | Špediterske usluge i JCI | 75 EUR | Najčešće između 50 i 100 EUR |
 | Ukupna cena do registracije u Srbiji | 12.922 EUR | Oko 12.900 do 13.300 EUR pre tehničkog, MUP-a i servisa |
 
-Na ovu računicu kupac nakon carinjenja mora dodati trošak prve registracije u Srbiji i budžet za obavezno održavanje posle kupovine, o čemu je važno unapred misliti uz naš vodič posvećen [računici za prvi servis i skrivene troškove nakon kupovine](/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka).
+Na ovu računicu kupac nakon carinjenja mora dodati trošak prve registracije u Srbiji i budžet za obavezno održavanje posle kupovine, o čemu je važno unapred misliti uz naš vodič posvećen [aktuelnim kretanjima cena polovnih automobila u Srbiji](/sr/blog/cene-polovnih-automobila-u-srbiji-2026).
 
 Za vozila srednjeg cenovnog ranga (od 7.000 do 13.000 evra) veliki uvoznici u Srbiji često kupuju automobile u paketima na evropskim lizing aukcijama sa nižom cenom transporta po vozilu, pa na kraju automobil „na ime kupca“ na domaćem placu neretko košta slično ili tek neznatno više od samostalnog uvoza, ali bez gubitka četiri do sedam radnih dana i bez rizika oko EUR.1 obrasca ili vraćanja nemačkog PDV-a. Samostalni uvoz najčešće ima najviše smisla kod specifičnih, ređih konfiguracija opreme, skupljih automobila preko 20.000 evra ili kada imate proveren kontakt i vozilo direktno od prvog vlasnika u inostranstvu.
 

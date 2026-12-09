@@ -6,7 +6,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Najčešća finansijska greška pri kupovini polovnog automobila u Srbiji ne dešava se na tehničkom pregledu ni na oglasima, već u trenutku kada kupac odluči da potroši poslednji evro na samu cenu vozila."
+          "text": "Posle kupovine polovnog automobila u Srbiji za prvih 30 dana realno treba da odvojite 10% do 15% ukupnog budžeta, odnosno oko 900 do 1.500 evra za prosečan auto srednje klase: prva registracija i tehnički pregled koštaju 280 do 420 evra (do 2.000 cm³), mali i veliki servis bez potvrđene fakture još 420 do 700 evra, a ostatak pokriva prenos od 2,5% (ako kupujete od fizičkog lica), gume ili kočnice. Najčešća finansijska greška dešava se kada kupac potroši poslednji evro na samu cenu vozila."
         }
       ]
     },
@@ -1007,12 +1007,12 @@
           },
           {
             "type": "text",
-            "text": ". Pre kupovine vozila sa ovim motorom obavezno pročitajte naš "
+            "text": ". Pre kupovine vozila sa ovim motorom obavezno proverite fabričku oznaku i datum proizvodnje, a tip pogona uporedite u analizi "
           },
           {
             "type": "link",
-            "href": "/sr/blog/koji-motor-izabrati-a-koji-izbegavati-polovni-automobili",
-            "text": "pregled pouzdanih i rizičnih motora na tržištu"
+            "href": "/sr/blog/dizel-benzin-ili-hibrid-2027",
+            "text": "dizel, benzin ili hibrid"
           },
           {
             "type": "text",
@@ -1045,12 +1045,12 @@
         },
         {
           "type": "text",
-          "text": ": kod šestostepenih i sedmostepenih DSG menjača sa mokrim kvačilom račun je bliži rasponu od 180 do 320 EUR, dok kod osmostepenih ZF 8HP transmisija sa plastičnim karterom u koji je integrisan filter i većom količinom specijalnog ulja cena dostiže 400 do 600 EUR. Sve detalje o intervalima i simptomima pročitajte u našem tekstu o tome šta obuhvata "
+          "text": ": kod šestostepenih i sedmostepenih DSG menjača sa mokrim kvačilom račun je bliži rasponu od 180 do 320 EUR, dok kod osmostepenih ZF 8HP transmisija sa plastičnim karterom u koji je integrisan filter i većom količinom specijalnog ulja cena dostiže 400 do 600 EUR. Uvek zatražite račune servisa menjača i uporedite modele u "
         },
         {
           "type": "link",
-          "href": "/sr/blog/automatski-menjac-polovni-automobili-dsg-zf-s-tronic",
-          "text": "vodič za održavanje automatskih menjača"
+          "href": "/sr/inventory",
+          "text": "aktuelnoj ponudi vozila"
         },
         {
           "type": "text",

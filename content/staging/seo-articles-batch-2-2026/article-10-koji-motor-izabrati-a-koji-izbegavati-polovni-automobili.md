@@ -3,10 +3,10 @@ id: "art-2026-010"
 trackingId: "BLOG-010"
 slug: "koji-motor-izabrati-a-koji-izbegavati-polovni-automobili"
 locale: "sr"
-title: "Koji motor tražiti, a koji zaobići u najtraženijim polovnjacima u Srbiji: Vodič po fabričkim oznakama"
+title: "Koje motore izabrati, a koje izbegavati u polovnim automobilima u Srbiji: Vodič po oznakama"
 excerpt: "Veliki tehnički vodič po oznakama motora za najtraženije polovne automobile u Srbiji (Golf 6 i 7, Škoda Octavia, Tiguan, Audi A4, BMW X3 i Serija 5, Mercedes C i E klasa): koji agregati prelaze 350.000 km, a koji kriju skupe fabričke zamke."
-seoTitle: "Koji Motor Izabrati a Koji Izbegavati kod Polovnjaka (Oznake)"
-metaDescription: "Kupujete Golf 7, Octaviju, Audi A4, Tiguan, BMW ili Mercedes? Saznajte tačne oznake motora koje treba tražiti (EA288, EA211, B47) i verzije za izbegavanje."
+seoTitle: "Koje motore izbegavati kod polovnih automobila: vodič oznaka"
+metaDescription: "Tačne fabričke oznake motora koje treba tražiti (2.0 TDI EA288, 1.4 TSI EA211, BMW B47) i verzije za izbegavanje (EA111, N47, 1.5 BlueHDi 7mm) u Srbiji."
 canonicalUrl: "https://www.mojautodiler.com/sr/blog/koji-motor-izabrati-a-koji-izbegavati-polovni-automobili"
 featuredImage: "/blog/koji-motor-izabrati-izbegavati-polovni-automobili.webp"
 featuredImageAlt: "Otvorena hauba modernog evropskog automobila sa čistim turbo-dizel motorom spremnim za stručnu proveru oznake agregata"
@@ -17,7 +17,7 @@ categoryId: null
 categorySlug: "saveti-za-kupovinu"
 categoryName: "Saveti za kupovinu"
 relatedBrand: "BMW"
-primaryKeyword: "koje motore izbegavati"
+primaryKeyword: "koje motore izbegavati polovni automobili"
 secondaryKeywords:
   - "najbolji motori u polovnim automobilima"
   - "bmw n47 vs b47 motor"
@@ -54,8 +54,10 @@ internalLinks:
     anchor: "BMW X1 iz 2016. godine sa novijom generacijom agregata"
   - url: "/sr/blog/dizel-benzin-ili-hibrid-2027"
     anchor: "detaljnu računicu izbora između dizela, benzinca i hibrida"
-  - url: "/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka"
-    anchor: "vodič za prvi servis i skrivene troškove posle kupovine polovnjaka"
+  - url: "/sr/blog/cene-polovnih-automobila-u-srbiji-2026"
+    anchor: "analizu cena polovnih automobila u Srbiji za 2026. godinu"
+  - url: "/sr/inventory"
+    anchor: "aktuelnoj ponudi vozila"
 affiliateCtaEnabled: true
 affiliatePlacement: "inline"
 affiliateDetails:
@@ -66,9 +68,9 @@ affiliateDetails:
   disclaimer: "Dostupnost podataka zavisi od vozila i izvora."
 ---
 
-# Koji motor tražiti, a koji zaobići u najtraženijim polovnjacima u Srbiji: Vodič po fabričkim oznakama
+# Koje motore izabrati, a koje izbegavati u polovnim automobilima u Srbiji: Vodič po oznakama
 
-Na domaćem placu jedan pored drugog mogu stajati dva naizgled identična polovna automobila: ista karoserija, ista boja, ista oznaka zapremine na gepeku (recimo 1.4 TSI, 2.0d ili 220 CDI) i razlika u ceni od svega nekoliko stotina evra. Ipak, u prvim godinama vlasništva jedan će prelaziti desetine hiljada kilometara uz redovno menjanje ulja i filtera, dok drugi može doneti neplanirane račune od 1.500 do preko 2.500 evra.
+Kada birate polovni automobil u Srbiji, najpouzdanije fabričke oznake motora su 2.0 TDI EA288 (od 2013.), 1.4 i 1.5 TSI EA211 sa kaišem, BMW B47 (od druge polovine 2014/2015.), Mercedes OM651 sa solenoidnim diznama (od sredine 2012.) i 1.5 dCi K9K (od 2012.). Nasuprot tome, skupe kvarove od 1.000 do 2.800 evra najčešće donose stariji 1.4 TSI EA111 sa lancem, rani 1.8/2.0 TFSI EA888, BMW N47 bez dokaza o zameni lanca, 1.5 BlueHDi sa lancem od 7 mm (2018. do feb. 2023.) i 1.2 PureTech sa kaišem u ulju, iako spolja dva primerka na placu deluju isto.
 
 Razlog gotovo nikada nije „sreća” pri kupovini, već činjenica da proizvođači u okviru iste generacije modela menjaju čitavu arhitekturu motora, sistem ubrizgavanja ili pogon razvoda. Kupci u Srbiji najčešće prave grešku kada biraju automobil isključivo po vrsti goriva ili snazi u konjskim snagama. Ako ste već razmotrili [detaljnu računicu izbora između dizela, benzinca i hibrida](/sr/blog/dizel-benzin-ili-hibrid-2027), sledeći i najvažniji korak jeste da naučite **koje motore izbegavati** i kako da za pet minuta ispod haube i u dokumentaciji prepoznate tačnu fabričku oznaku agregata.
 
@@ -268,7 +270,7 @@ Radi bržeg poređenja dok pregledate oglase, u dve tabele saželi smo najčeš�
 | 1.5 BlueHDi DV5 7 mm (2018 do februara 2023) | Peugeot 308, 3008, 508, Citroën C4, Opel | Istezanje i pucanje tankog lanca bregastih od 7 mm | 1.000 do 1.600 EUR (konverzija na 8 mm set) |
 | 1.2 PureTech / rani 1.0 EcoBoost (2013 do 2020) | Peugeot 208/308/2008, Citroën C3, Ford Focus | Krunjenje zupčastog kaiša u ulju i zapušavanje uljne pumpe | 600 do 1.900 EUR |
 
-Bez obzira na to koji agregat iz prve tabele izaberete, pravi budžet kupovine nikada ne završava na ceni automobila. Uvek unapred pročitajte naš [vodič za prvi servis i skrivene troškove posle kupovine polovnjaka](/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka) kako biste odvojili rezervu za veliki i mali servis, tečnosti i eventualne preventivne zamene odmah nakon prenosa vlasništva.
+Bez obzira na to koji agregat iz prve tabele izaberete, pravi budžet kupovine nikada ne završava na ceni automobila. Uvek unapred pročitajte našu [analizu cena polovnih automobila u Srbiji za 2026. godinu](/sr/blog/cene-polovnih-automobila-u-srbiji-2026) kako biste odvojili rezervu za veliki i mali servis odmah nakon prenosa vlasništva, a proverene modele možete pogledati u našoj [aktuelnoj ponudi vozila](/sr/inventory).
 
 ---
 

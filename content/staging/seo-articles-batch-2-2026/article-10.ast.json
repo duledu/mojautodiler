@@ -6,7 +6,7 @@
       "children": [
         {
           "type": "text",
-          "text": "Na domaćem placu jedan pored drugog mogu stajati dva naizgled identična polovna automobila: ista karoserija, ista boja, ista oznaka zapremine na gepeku (recimo 1.4 TSI, 2.0d ili 220 CDI) i razlika u ceni od svega nekoliko stotina evra. Ipak, u prvim godinama vlasništva jedan će prelaziti desetine hiljada kilometara uz redovno menjanje ulja i filtera, dok drugi može doneti neplanirane račune od 1.500 do preko 2.500 evra."
+          "text": "Kada birate polovni automobil u Srbiji, najpouzdanije fabričke oznake motora su 2.0 TDI EA288 (od 2013.), 1.4 i 1.5 TSI EA211 sa kaišem, BMW B47 (od druge polovine 2014/2015.), Mercedes OM651 sa solenoidnim diznama (od sredine 2012.) i 1.5 dCi K9K (od 2012.). Nasuprot tome, skupe kvarove od 1.000 do 2.800 evra najčešće donose stariji 1.4 TSI EA111 sa lancem, rani 1.8/2.0 TFSI EA888, BMW N47 bez dokaza o zameni lanca, 1.5 BlueHDi sa lancem od 7 mm (2018. do feb. 2023.) i 1.2 PureTech sa kaišem u ulju, iako spolja dva primerka na placu deluju isto."
         }
       ]
     },
@@ -2011,16 +2011,25 @@
       "children": [
         {
           "type": "text",
-          "text": "Bez obzira na to koji agregat iz prve tabele izaberete, pravi budžet kupovine nikada ne završava na ceni automobila. Uvek unapred pročitajte naš "
+          "text": "Bez obzira na to koji agregat iz prve tabele izaberete, pravi budžet kupovine nikada ne završava na ceni automobila. Uvek unapred pročitajte našu "
         },
         {
           "type": "link",
-          "href": "/sr/blog/prvi-servis-i-skriveni-troskovi-posle-kupovine-polovnjaka",
-          "text": "vodič za prvi servis i skrivene troškove posle kupovine polovnjaka"
+          "href": "/sr/blog/cene-polovnih-automobila-u-srbiji-2026",
+          "text": "analizu cena polovnih automobila u Srbiji za 2026. godinu"
         },
         {
           "type": "text",
-          "text": " kako biste odvojili rezervu za veliki i mali servis, tečnosti i eventualne preventivne zamene odmah nakon prenosa vlasništva."
+          "text": " kako biste odvojili rezervu za veliki i mali servis odmah nakon prenosa vlasništva, a proverene modele možete pogledati u našoj "
+        },
+        {
+          "type": "link",
+          "href": "/sr/inventory",
+          "text": "aktuelnoj ponudi vozila"
+        },
+        {
+          "type": "text",
+          "text": "."
         }
       ]
     },
