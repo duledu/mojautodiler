@@ -186,6 +186,7 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
     featured: false,
     showcase: false,
     onSale: false,
+    soldBadge: false,
     dealerId: '',
     contactPhone: '',
     contactViber: '',
@@ -828,6 +829,46 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
                 <span
                   className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
                     form.onSale ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </span>
+            </button>
+
+            {/* PRODATO badge toggle — visual-only badge; preserves vehicle status, URL, price, and inventory visibility */}
+            <button
+              type="button"
+              role="switch"
+              data-testid="toggle-sold-badge"
+              aria-checked={Boolean(form.soldBadge)}
+              onClick={() => set('soldBadge')(!form.soldBadge)}
+              className={`flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left transition-colors ${
+                form.soldBadge
+                  ? 'border border-red-200 bg-red-50'
+                  : 'border border-(--color-border) bg-(--color-surface-2) hover:border-red-200'
+              }`}
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle
+                    className={`h-4 w-4 ${form.soldBadge ? 'text-red-600' : 'text-(--color-text-muted)'}`}
+                  />
+                  <span className={`text-sm font-black ${form.soldBadge ? 'text-red-700' : 'text-(--color-text)'}`}>
+                    PRODATO: vizuelna značka
+                  </span>
+                </div>
+                <p className="mt-0.5 pl-6 text-xs text-(--color-text-muted)">
+                  Prikazuje crvenu značku &quot;PRODATO&quot; na kartici i stranici vozila. Samo vizuelna oznaka: ne menja status vozila, ne arhivira oglas i ne uklanja ga iz ponude.
+                </p>
+              </div>
+              <span
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  form.soldBadge ? 'bg-red-600' : 'bg-(--color-border)'
+                }`}
+                aria-hidden="true"
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    form.soldBadge ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
               </span>

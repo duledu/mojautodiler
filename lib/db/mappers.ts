@@ -21,6 +21,7 @@ import type {
 import type { Dealer, DealerStatus, Vehicle, VehicleStatus, VatMode } from '@/types/vehicle';
 import { sanitizeImageUrl } from '@/lib/utils';
 import { extractHomepageSortOrder } from '@/lib/homepage-order';
+import { hasSoldBadgeTag } from '@/lib/vehicle-badges';
 import type { Lead as AppLead, LeadStatus as AppLeadStatus, LeadIntent, PreferredContactChannel } from '@/types/lead';
 
 // ─── Vehicle status ────────────────────────────────────────────────────────────
@@ -184,6 +185,7 @@ export function toAppVehicle(
     featured:      v.featured,
     showcase:      v.showcase,
     onSale:        v.onSale,
+    soldBadge:     hasSoldBadgeTag(v.tags),
     homepageSortOrder: extractHomepageSortOrder(v.tags),
     tags:          v.tags,
     dealerId:      v.dealerId ?? undefined,

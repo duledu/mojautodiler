@@ -333,6 +333,7 @@ const sr = {
     new:           'NOVO U PONUDI',
     newShort:      'Novo',
     akcija:        'AKCIJA',
+    sold:          'PRODATO',
   },
   admin: {
     dashboard: 'Kontrolna tabla',

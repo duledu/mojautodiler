@@ -9,17 +9,17 @@
 
 export const HOMEPAGE_VEHICLE_LIMIT = 12;
 export const HOMEPAGE_ORDER_TAG_PREFIX = 'hp_order:';
-const INTERNAL_TAG_PREFIXES = [HOMEPAGE_ORDER_TAG_PREFIX, 'cv:'] as const;
+const INTERNAL_TAG_PREFIXES = [HOMEPAGE_ORDER_TAG_PREFIX, 'cv:', 'badge:'] as const;
 
 const ORDER_TAG_REGEX = /^hp_order:([1-9]\d*)$/;
 
-/** Returns true for internal system tags (`hp_order:*`, `cv:*`) hidden from admin TagInput UI. */
+/** Returns true for internal system tags (`hp_order:*`, `cv:*`, `badge:*`) hidden from admin TagInput UI. */
 export function isInternalVehicleTag(tag: string): boolean {
   const normalized = tag.trim().toLowerCase();
   return INTERNAL_TAG_PREFIXES.some((prefix) => normalized.startsWith(prefix));
 }
 
-/** Strips internal system tags (`hp_order:*`, `cv:*`) while preserving all public/user tags. */
+/** Strips internal system tags (`hp_order:*`, `cv:*`, `badge:*`) while preserving all public/user tags. */
 export function stripInternalVehicleTags(
   tags: readonly string[] | null | undefined,
 ): string[] {

@@ -123,7 +123,8 @@ export async function PUT(
       ...(body.status   !== undefined && { status:   body.status as VehicleStatus }),
       ...(body.featured !== undefined && { featured: Boolean(body.featured) }),
       ...(body.showcase !== undefined && { showcase: Boolean(body.showcase) }),
-      ...(body.onSale   !== undefined && { onSale:   Boolean(body.onSale) }),
+      ...(body.onSale    !== undefined && { onSale:    Boolean(body.onSale) }),
+      ...(body.soldBadge !== undefined && { soldBadge: Boolean(body.soldBadge) }),
       ...(body.tags     !== undefined && { tags:     body.tags }),
       ...(body.dealerId !== undefined && { dealerId: body.dealerId?.trim() || null }),
       ...(body.contactPhone !== undefined && { contactPhone: body.contactPhone?.trim() || null }),
@@ -152,6 +153,7 @@ export async function PUT(
 
     // Flush SSG/ISR cache for vehicle detail, category silos, inventory, and sitemap
     revalidateVehicleCategoryCaches(updated.slug);
+    revalidatePath('/sr');
     revalidatePath(`/sr/vehicle/${updated.slug}`);
     revalidatePath('/sr/inventory');
     revalidatePath('/sitemap.xml');

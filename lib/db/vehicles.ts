@@ -16,6 +16,7 @@ import {
   validateHomepageOrderPayload,
   withHomepageSortOrderTag,
 } from '@/lib/homepage-order';
+import { hasSoldBadgeTag, withSoldBadgeTag } from '@/lib/vehicle-badges';
 import type { Vehicle, VehicleStatus } from '@/types/vehicle';
 
 const hasDatabase = () => Boolean(process.env.DATABASE_URL);
@@ -461,6 +462,7 @@ export function revalidateVehicleCategoryCaches(vehicleSlug?: string): void {
     revalidateTag(ACTIVE_CATEGORY_SILOS_TAG, { expire: 0 });
     revalidatePath('/[locale]/cars/[brand]', 'page');
     revalidatePath('/[locale]/model/[slug]', 'page');
+    revalidatePath('/sr');
     revalidatePath('/sr/inventory');
     if (vehicleSlug) {
       revalidatePath(`/sr/vehicle/${vehicleSlug}`);
@@ -567,10 +569,11 @@ export type CreateVehicleInput = Omit<
 
 export async function createVehicle(input: CreateVehicleInput) {
   const initialTags = input.tags ?? [];
-  const tags = [
+  const tagsWithVin = [
     ...initialTags.filter((t) => t !== 'cv:with_vin' && t !== 'cv:no_vin'),
     input.carVerticalVinMode === 'WITH_VIN' ? 'cv:with_vin' : 'cv:no_vin',
   ];
+  const tags = withSoldBadgeTag(tagsWithVin, Boolean(input.soldBadge));
 
   const createData = {
     slug:           input.slug,
@@ -631,18 +634,25 @@ export async function createVehicle(input: CreateVehicleInput) {
 export async function updateVehicle(id: string, data: Partial<CreateVehicleInput> & { status?: VehicleStatus }) {
   // Prisma 6: scalar foreign-key fields (dealerId) are not accepted directly in
   // update payloads when a corresponding relation field exists — use nested syntax.
-  const { status, vatMode, featured, onSale, dealerId, carVerticalVinMode, tags: incomingTags, homepageSortOrder: _ignoredOrder, ...rest } = data;
+  const { status, vatMode, featured, onSale, soldBadge, dealerId, carVerticalVinMode, tags: incomingTags, homepageSortOrder: _ignoredOrder, ...rest } = data;
   void _ignoredOrder;
 
   let tagsToSet: string[] | undefined = incomingTags;
-  if (carVerticalVinMode !== undefined || incomingTags !== undefined) {
+  if (carVerticalVinMode !== undefined || incomingTags !== undefined || soldBadge !== undefined) {
     const existing = await prisma.vehicle.findUnique({ where: { id }, select: { tags: true } });
     const existingOrder = extractHomepageSortOrder(existing?.tags);
+    const existingSoldBadge = hasSoldBadgeTag(existing?.tags);
+    const existingVinTag = existing?.tags.find((t) => t === 'cv:with_vin' || t === 'cv:no_vin');
     let baseTags = incomingTags ?? existing?.tags ?? [];
     if (carVerticalVinMode !== undefined) {
       baseTags = baseTags.filter((t) => t !== 'cv:with_vin' && t !== 'cv:no_vin');
       baseTags = [...baseTags, carVerticalVinMode === 'WITH_VIN' ? 'cv:with_vin' : 'cv:no_vin'];
+    } else if (incomingTags !== undefined && existingVinTag) {
+      baseTags = baseTags.filter((t) => t !== 'cv:with_vin' && t !== 'cv:no_vin');
+      baseTags = [...baseTags, existingVinTag];
     }
+    const nextSoldBadge = soldBadge !== undefined ? Boolean(soldBadge) : existingSoldBadge;
+    baseTags = withSoldBadgeTag(baseTags, nextSoldBadge);
     tagsToSet = withHomepageSortOrderTag(baseTags, existingOrder);
   }
 

@@ -107,29 +107,46 @@ export default function VehicleCard({
               }
             />
           )}
-          {!isSold && vehicle.onSale && (
-            <VehiclePromoBadge
-              variant="akcija"
-              locale={locale}
-              compact
-              className={
-                mobileCompact
-                  ? 'absolute left-2 top-2 px-1.5 py-0.5 text-[9px] md:left-3 md:top-3 md:px-2.5 md:py-1 md:text-[10px]'
-                  : 'absolute left-3 top-3'
-              }
-            />
-          )}
-          {!isSold && !vehicle.onSale && vehicle.featured && (
-            <VehiclePromoBadge
-              variant="featured"
-              locale={locale}
-              compact
-              className={
-                mobileCompact
-                  ? 'hidden absolute left-3 top-3 md:inline-flex'
-                  : 'absolute left-3 top-3'
-              }
-            />
+          {!isSold && (vehicle.soldBadge || vehicle.onSale || vehicle.featured) && (
+            <div
+              className={cn(
+                'absolute flex flex-col items-start gap-1',
+                mobileCompact ? 'left-2 top-2 md:left-3 md:top-3' : 'left-3 top-3'
+              )}
+            >
+              {vehicle.soldBadge && (
+                <VehiclePromoBadge
+                  variant="sold"
+                  locale={locale}
+                  compact
+                  className={
+                    mobileCompact
+                      ? 'px-1.5 py-0.5 text-[9px] md:px-2.5 md:py-1 md:text-[10px]'
+                      : undefined
+                  }
+                />
+              )}
+              {vehicle.onSale && (
+                <VehiclePromoBadge
+                  variant="akcija"
+                  locale={locale}
+                  compact
+                  className={
+                    mobileCompact
+                      ? 'px-1.5 py-0.5 text-[9px] md:px-2.5 md:py-1 md:text-[10px]'
+                      : undefined
+                  }
+                />
+              )}
+              {!vehicle.onSale && !vehicle.soldBadge && vehicle.featured && (
+                <VehiclePromoBadge
+                  variant="featured"
+                  locale={locale}
+                  compact
+                  className={mobileCompact ? 'hidden md:inline-flex' : undefined}
+                />
+              )}
+            </div>
           )}
 
           {vehicle.images.length > 1 && (

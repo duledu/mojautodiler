@@ -27,6 +27,7 @@ import { EmbedPlayer } from '@/components/vehicle/EmbedPlayer';
 import VehicleHighlights from '@/components/vehicle/VehicleHighlights';
 import PremiumVehiclePlaceholder from '@/components/vehicle/PremiumVehiclePlaceholder';
 import { getVehicleTrustBadges, TrustBadges } from '@/components/vehicle/TrustBadges';
+import { VehiclePromoBadge } from '@/components/vehicle/VehiclePromoBadge';
 import VehicleStatusBadge from '@/components/vehicle/VehicleStatusBadge';
 import type { BrandSiloRef, BreadcrumbEntry, ModelSiloRef } from '@/lib/seo/silos';
 
@@ -383,7 +384,7 @@ export default function VehicleDetailClient({
                 {vehicle.year}. godište · {t.condition[vehicle.condition]}
               </p>
               <div className="mt-3 hidden lg:flex flex-wrap gap-1.5 min-[390px]:gap-2">
-                <VehicleStatusBadge vehicle={vehicle} locale={locale} />
+                <VehicleStatusBadge vehicle={vehicle} locale={locale} hideAvailable={Boolean(vehicle.soldBadge)} />
                 <TrustBadges locale={locale} badges={trustBadges.slice(0, 3)} compact />
               </div>
 
@@ -467,6 +468,12 @@ export default function VehicleDetailClient({
                   aria-label={vehicleDetailCopy.galleryOpen}
                   suppressHydrationWarning
                 />
+
+                {vehicle.soldBadge && (
+                  <div className="pointer-events-none absolute left-3 top-3 z-10 sm:left-4 sm:top-4">
+                    <VehiclePromoBadge variant="sold" locale={locale} />
+                  </div>
+                )}
 
                 {/* Nav arrows — after the click target, naturally on top in stacking order */}
                 {vehicle.images.length > 1 && (

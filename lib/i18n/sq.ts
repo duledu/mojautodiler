@@ -333,6 +333,7 @@ const sq = {
     new:           'E RE NË OFERTË',
     newShort:      'E re',
     akcija:        'OFERTË',
+    sold:          'I SHITUR',
   },
   admin: {
     dashboard: 'Paneli i Kontrollit',

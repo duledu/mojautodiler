@@ -351,6 +351,14 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
                             Selekcija
                           </span>
                         )}
+                        {v.soldBadge && (
+                          <span
+                            data-testid="admin-vehicle-sold-badge-pill"
+                            className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-red-200 bg-red-50 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-red-700"
+                          >
+                            Značka: Prodato
+                          </span>
+                        )}
                         <h2 className="line-clamp-2 text-sm font-bold leading-snug text-(--color-text)">{v.title}</h2>
                       </div>
                       <p className="mt-1 text-xs text-(--color-text-muted)">
@@ -505,6 +513,14 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
                             <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-blue-200 bg-blue-50 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-blue-700">
                               <LayoutGrid size={7} />
                               Selekcija
+                            </span>
+                          )}
+                          {v.soldBadge && (
+                            <span
+                              data-testid="admin-vehicle-sold-badge-pill"
+                              className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-red-200 bg-red-50 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-red-700"
+                            >
+                              Značka: Prodato
                             </span>
                           )}
                           <p className="text-sm font-semibold text-(--color-text) truncate">{v.title}</p>

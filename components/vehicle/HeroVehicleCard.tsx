@@ -50,14 +50,17 @@ export default function HeroVehicleCard({
           {/* Gradient for price readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
 
-          {/* Featured badge + optional AKCIJA badge, stacked */}
+          {/* Featured badge + optional PRODATO / AKCIJA badges, stacked */}
           <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1 min-[390px]:left-3 min-[390px]:top-3 sm:left-4 sm:top-4 sm:gap-1.5">
             <VehiclePromoBadge variant="featured" locale={locale} label={featuredLabel} />
+            {vehicle.soldBadge && (
+              <VehiclePromoBadge variant="sold" locale={locale} />
+            )}
             {vehicle.onSale && (
               <VehiclePromoBadge variant="akcija" locale={locale} />
             )}
           </div>
-          <VehicleStatusBadge vehicle={vehicle} locale={locale} compact className="absolute right-2.5 top-2.5 min-[390px]:right-3 min-[390px]:top-3 sm:right-4 sm:top-4" />
+          <VehicleStatusBadge vehicle={vehicle} locale={locale} compact hideAvailable={Boolean(vehicle.soldBadge)} className="absolute right-2.5 top-2.5 min-[390px]:right-3 min-[390px]:top-3 sm:right-4 sm:top-4" />
 
           {/* Photo count */}
           {vehicle.images.length > 1 && (
