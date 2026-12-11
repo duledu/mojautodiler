@@ -73,5 +73,7 @@ describe('Homepage customer reviews replacement', () => {
     const reviewsSectionSrc = src.slice(sectionStart, sectionEnd);
     assert.equal(reviewsSectionSrc.includes('line-clamp'), false, 'Review text must not be clamped/truncated');
     assert.ok(reviewsSectionSrc.includes('OptimizedImage'), 'Reviews section must render vehicle photos via OptimizedImage');
+    assert.ok(reviewsSectionSrc.includes('containerClassName="max-w-5xl"'), 'Reviews subtitle must use wider max-w-5xl container');
+    assert.ok(reviewsSectionSrc.includes('subtitleClassName="text-balance"'), 'Reviews subtitle must use text-wrap: balance');
   });
 });

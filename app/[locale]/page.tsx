@@ -608,7 +608,13 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
       <section data-testid="homepage-reviews-section" className="bg-white py-9 min-[390px]:py-10 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal>
-            <SectionHeader title={copy.reviewsTitle} subtitle={copy.reviewsSub} centered />
+            <SectionHeader
+              title={copy.reviewsTitle}
+              subtitle={copy.reviewsSub}
+              centered
+              containerClassName="max-w-5xl"
+              subtitleClassName="text-balance"
+            />
           </Reveal>
           <div className="mt-5 grid gap-3 min-[390px]:mt-6 min-[390px]:gap-4 sm:mt-10 lg:grid-cols-3">
             {copy.reviews.map((review, index) => (
@@ -692,18 +698,23 @@ function SectionHeader({
   subtitle,
   centered = false,
   asH1 = false,
+  containerClassName,
+  subtitleClassName,
 }: {
   readonly title: string;
   readonly subtitle: string;
   readonly centered?: boolean;
   readonly asH1?: boolean;
+  readonly containerClassName?: string;
+  readonly subtitleClassName?: string;
 }) {
   const HeadingTag = asH1 ? 'h1' : 'h2';
+  const maxWidthClass = containerClassName ?? 'max-w-2xl';
   return (
-    <div className={centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
+    <div className={centered ? `mx-auto ${maxWidthClass} text-center` : maxWidthClass}>
       <div className={centered ? 'divider-gold mx-auto mb-4' : 'divider-gold mb-4'} />
       <HeadingTag className="text-3xl font-black leading-tight text-[var(--color-text)] sm:text-4xl">{title}</HeadingTag>
-      <p className="mt-3 text-sm leading-7 text-[var(--color-text-muted)] sm:text-base">{subtitle}</p>
+      <p className={`mt-3 text-sm leading-7 text-[var(--color-text-muted)] sm:text-base${subtitleClassName ? ` ${subtitleClassName}` : ''}`}>{subtitle}</p>
     </div>
   );
 }
