@@ -18,6 +18,7 @@ import DealerJsonLd from '@/components/seo/DealerJsonLd';
 import HomepageQuickLinks from '@/components/seo/HomepageQuickLinks';
 import CarVerticalHomepageSection from '@/components/affiliate/CarVerticalHomepageSection';
 import HeroParallaxImage from '@/components/ui/HeroParallaxImage';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import Reveal from '@/components/ui/Reveal';
 import HeroVehicleCard from '@/components/vehicle/HeroVehicleCard';
 import { TrustBadges } from '@/components/vehicle/TrustBadges';
@@ -70,6 +71,14 @@ export async function generateMetadata(
   };
 }
 
+interface HomeReview {
+  readonly quote: string;
+  readonly name: string;
+  readonly vehicle: string;
+  readonly image: string;
+  readonly imageAlt: string;
+}
+
 const homeCopy = {
   sr: {
     eyebrow: 'Kupujte sigurnije',
@@ -113,9 +122,27 @@ const homeCopy = {
     reviewsTitle: 'Utisci kupaca',
     reviewsSub: 'Iskustva posetilaca i kupaca koji su pronašli automobil i ostvarili kontakt sa prodavcem preko platforme.',
     reviews: [
-      ['Odlično iskustvo pregleda ponude, sve informacije su bile jasne od prvog kontakta.', 'Milan P.', 'Korisnik platforme'],
-      ['Sve je bilo transparentno, bez pritiska i sa jasnim podacima o vozilu.', 'Jelena M.', 'Korisnik platforme'],
-      ['Pronašao sam odgovarajući auto, dogovor i gledanje sa placem su prošli profesionalno.', 'Arben K.', 'Korisnik platforme'],
+      {
+        quote: 'Kad sam pogledao Octaviju uživo, bila je kao nova. Cena je bila odlična za to godište, a prodavac je bio ljubazan. Mogao sam da proverim auto kako sam želeo, a prodavac mi je i pomogao oko provere. To mi je baš značilo.',
+        name: 'Nikola Stevanović',
+        vehicle: 'Škoda Octavia',
+        image: '/reviews/nikola.jpeg',
+        imageAlt: 'Škoda Octavia kupljena preko MojAutoDilera',
+      },
+      {
+        quote: 'BMW X1 sam našao preko MojAutoDilera dok sam bio u inostranstvu. U oglasu je sve bilo jasno, a dogovor s prodavcem mi je ulio dovoljno poverenja da supruga ode po auto. Pomogao joj je oko dokumentacije i svega što je trebalo, pa joj je ostalo samo da ode po tablice. Hvala vam!',
+        name: 'Vladica Mihajlovic',
+        vehicle: 'BMW X1',
+        image: '/reviews/vlajce.jpeg',
+        imageAlt: 'BMW X1 kupljen preko MojAutoDilera',
+      },
+      {
+        quote: 'Dugo sam tražio auto i obišao dobar deo Srbije. Na kraju sam našao baš ono što je pisalo u oglasu: auto bez rđe i u odličnom stanju. Bio je na ime kupca, a prodavac mi je pomogao oko papira. Sve smo završili za pola sata. Svaka čast i hvala!',
+        name: 'Bojan Jovanović',
+        vehicle: 'Volkswagen Tiguan',
+        image: '/reviews/boki.jpeg',
+        imageAlt: 'Volkswagen Tiguan kupljen preko MojAutoDilera',
+      },
     ],
     ctaTitle: 'Spremni za razgledanje?',
     ctaSub: 'Pronađite automobil koji vam odgovara, pregledajte dostupne informacije i kontaktirajte prodavca za više detalja.',
@@ -172,9 +199,27 @@ const homeCopy = {
     reviewsTitle: 'Përshtypjet e blerësve',
     reviewsSub: 'Përvoja të vizitorëve dhe blerësve që gjetën automjetin dhe vendosën kontakt me shitësin përmes platformës.',
     reviews: [
-      ['Përvojë e shkëlqyer me shfletimin e ofertës, të gjitha informacionet ishin të qarta që nga kontakti i parë.', 'Milan P.', 'Përdorues i platformës'],
-      ['Gjithçka ishte transparente, pa presion dhe me të dhëna të qarta për automjetin.', 'Jelena M.', 'Përdorues i platformës'],
-      ['Gjeta makinën e duhur, marrëveshja dhe shikimi me autoplacin shkuan shumë profesionalisht.', 'Arben K.', 'Përdorues i platformës'],
+      {
+        quote: 'Kur e pashë Octavian drejtpërdrejt, ishte si e re. Çmimi ishte i shkëlqyer për atë vit, dhe shitësi ishte shumë i sjellshëm. Munda ta kontrolloja makinën siç doja, dhe shitësi më ndihmoi edhe me kontrollin.',
+        name: 'Nikola Stevanović',
+        vehicle: 'Škoda Octavia',
+        image: '/reviews/nikola.jpeg',
+        imageAlt: 'Škoda Octavia e blerë përmes MojAutoDiler',
+      },
+      {
+        quote: 'BMW X1 e gjeta përmes MojAutoDiler ndërsa isha jashtë vendit. Gjithçka në shpallje ishte e qartë dhe marrëveshja me shitësin më dha besim që bashkëshortja të shkonte ta merrte makinën.',
+        name: 'Vladica Mihajlovic',
+        vehicle: 'BMW X1',
+        image: '/reviews/vlajce.jpeg',
+        imageAlt: 'BMW X1 e blerë përmes MojAutoDiler',
+      },
+      {
+        quote: 'Kërkova gjatë dhe gjeta pikërisht atë që shkruante në shpallje: makinë pa ndryshk dhe në gjendje të shkëlqyer. Gjithçka e kryem me dokumentet për gjysmë ore.',
+        name: 'Bojan Jovanović',
+        vehicle: 'Volkswagen Tiguan',
+        image: '/reviews/boki.jpeg',
+        imageAlt: 'Volkswagen Tiguan i blerë përmes MojAutoDiler',
+      },
     ],
     ctaTitle: 'Gati për shikim?',
     ctaSub: 'Gjeni automjetin që ju përshtatet, shikoni të dhënat e disponueshme dhe kontaktoni shitësin për më shumë detaje.',
@@ -216,7 +261,7 @@ const homeCopy = {
   darkTrustStrip: string[];
   reviewsTitle: string;
   reviewsSub: string;
-  reviews: [string, string, string][];
+  reviews: readonly HomeReview[];
   ctaTitle: string;
   ctaSub: string;
   ctaBadge: string;
@@ -560,25 +605,46 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
         </div>
       </section>
 
-      <section className="bg-white py-9 min-[390px]:py-10 sm:py-20">
+      <section data-testid="homepage-reviews-section" className="bg-white py-9 min-[390px]:py-10 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal>
             <SectionHeader title={copy.reviewsTitle} subtitle={copy.reviewsSub} centered />
           </Reveal>
           <div className="mt-5 grid gap-3 min-[390px]:mt-6 min-[390px]:gap-4 sm:mt-10 lg:grid-cols-3">
-            {copy.reviews.map(([quote, name, source], index) => (
-              <Reveal key={`${name}-${source}`} delay={index * 90} className="rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-sm min-[390px]:p-5 sm:rounded-3xl sm:p-6">
-                <div className="mb-3 flex items-center gap-1 text-[var(--accent)] sm:mb-5">
-                  {Array.from({ length: 5 }, (_, i) => i + 1).map((n) => (
-                    <Star key={`star-${n}`} size={15} fill="currentColor" />
-                  ))}
-                </div>
-                <p className="text-base leading-7 text-[var(--color-text)] sm:text-lg sm:leading-8">&ldquo;{quote}&rdquo;</p>
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-4 sm:mt-6 sm:pt-5">
-                  <div>
-                    <p className="font-bold text-[var(--color-text)]">{name}</p>
+            {copy.reviews.map((review, index) => (
+              <Reveal
+                key={`${review.name}-${review.vehicle}`}
+                delay={index * 90}
+                className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-sm min-[390px]:p-5 sm:rounded-3xl sm:p-6"
+              >
+                <div data-testid="homepage-review-card" className="flex h-full min-w-0 flex-col">
+                  <div className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--color-surface-2)] sm:mb-5 sm:rounded-2xl">
+                    <OptimizedImage
+                      src={review.image}
+                      alt={review.imageAlt}
+                      width={800}
+                      height={500}
+                      quality={75}
+                      loading="lazy"
+                      sizes="(min-width: 1024px) 33vw, 100vw"
+                      className="h-full w-full object-cover object-center"
+                    />
                   </div>
-                  <Award size={22} className="text-[var(--accent)]" />
+                  <div className="mb-3 flex items-center gap-1 text-[var(--accent)] sm:mb-4">
+                    {Array.from({ length: 5 }, (_, i) => i + 1).map((n) => (
+                      <Star key={`star-${n}`} size={15} fill="currentColor" />
+                    ))}
+                  </div>
+                  <p className="mb-4 break-words text-sm leading-7 text-[var(--color-text)] sm:mb-6 sm:text-base sm:leading-7">
+                    &bdquo;{review.quote}&ldquo;
+                  </p>
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4 sm:pt-5">
+                    <div className="min-w-0">
+                      <p className="font-bold text-[var(--color-text)]">{review.name}</p>
+                      <p className="text-xs font-medium text-[var(--color-text-muted)]">{review.vehicle}</p>
+                    </div>
+                    <Award size={22} className="shrink-0 text-[var(--accent)]" />
+                  </div>
                 </div>
               </Reveal>
             ))}
