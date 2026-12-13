@@ -10,6 +10,12 @@ import {
 } from 'lucide-react';
 import { Dealer, Vehicle, FuelType, TransmissionType, DrivetrainType, BodyType, VehicleStatus, VehicleCondition, Currency, VatMode } from '@/types/vehicle';
 import EquipmentPicker from '@/components/admin/EquipmentPicker';
+import EquipmentPastePanel, { type EquipmentPasteResultState } from '@/components/admin/EquipmentPastePanel';
+import {
+  mergeRecognizedEquipment,
+  parsePastedEquipment,
+  type EquipmentCatalogItem,
+} from '@/lib/equipment-parser';
 import { EQUIPMENT_PRESETS, SAFETY_PRESETS, CONDITION_PRESETS } from '@/data/equipment-presets';
 import SortableImageGrid from '@/components/admin/SortableImageGrid';
 import VideoUploadList from '@/components/admin/VideoUploadList';
@@ -127,6 +133,8 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
   const [saveError, setSaveError] = useState('');
   const [showCreative,   setShowCreative]   = useState(false);
   const [showMarketing,  setShowMarketing]  = useState(false);
+  const [equipmentPasteText, setEquipmentPasteText] = useState('');
+  const [equipmentPasteResult, setEquipmentPasteResult] = useState<EquipmentPasteResultState | null>(null);
   // Existing images initialised as already-uploaded slots (no blob, no spinner)
   const [imageSlots, setImageSlots] = useState<ImageSlot[]>(() =>
     (vehicle?.images ?? []).map((img, i) => ({
@@ -198,6 +206,45 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
   const selectedDealer = dealers.find((dealer) => dealer.id === form.dealerId) ?? vehicle?.dealer;
 
   const set = (key: keyof FormData) => (val: unknown) => setForm(f => ({ ...f, [key]: val }));
+
+  const handleRecognizeEquipment = () => {
+    const parsed = parsePastedEquipment(equipmentPasteText);
+    const merged = mergeRecognizedEquipment(
+      {
+        equipment: form.equipment || [],
+        safetyFeatures: form.safetyFeatures || [],
+        features: form.features || [],
+      },
+      parsed.matched,
+    );
+
+    setForm((current) => ({
+      ...current,
+      equipment: merged.equipment,
+      safetyFeatures: merged.safetyFeatures,
+      features: merged.features,
+    }));
+
+    setEquipmentPasteResult({
+      newlyAdded: merged.newlyAdded,
+      alreadySelected: merged.alreadySelected,
+      ambiguous: parsed.ambiguous,
+      unrecognized: parsed.unrecognized,
+    });
+  };
+
+  const handleToggleCatalogItem = (item: EquipmentCatalogItem) => {
+    setForm((current) => {
+      const list = current[item.group] || [];
+      const nextList = list.includes(item.label)
+        ? list.filter((entry) => entry !== item.label)
+        : [...list, item.label];
+      return {
+        ...current,
+        [item.group]: nextList,
+      };
+    });
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -1105,6 +1152,23 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
         {activeTab === 'equipment' && (
           <div className="space-y-7">
             <h2 className="border-b border-(--color-border) pb-3 font-black text-(--color-text)">Oprema i sigurnost</h2>
+
+            <EquipmentPastePanel
+              text={equipmentPasteText}
+              onTextChange={setEquipmentPasteText}
+              result={equipmentPasteResult}
+              onRecognize={handleRecognizeEquipment}
+              onClearText={() => {
+                setEquipmentPasteText('');
+                setEquipmentPasteResult(null);
+              }}
+              selectedByGroup={{
+                equipment: form.equipment || [],
+                safetyFeatures: form.safetyFeatures || [],
+                features: form.features || [],
+              }}
+              onToggleCatalogItem={handleToggleCatalogItem}
+            />
 
             <div>
               <p className="mb-3 flex items-center gap-2 text-sm font-bold text-(--color-text)">
