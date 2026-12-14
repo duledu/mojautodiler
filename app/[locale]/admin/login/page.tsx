@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
-import { verifySessionToken, ADMIN_COOKIE } from '@/lib/admin-auth';
+import { ADMIN_COOKIE, canAccessFullAdmin, parseSessionToken } from '@/lib/admin-auth';
 import { isValidLocale, type Locale } from '@/lib/i18n';
 import AdminLoginClient from '@/components/admin/AdminLoginClient';
 
@@ -16,10 +16,17 @@ export default async function AdminLoginPage({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  // If already authenticated, go directly to admin dashboard
+  // If already authenticated, go directly to role-appropriate dashboard
   const jar = await cookies();
   const token = jar.get(ADMIN_COOKIE)?.value;
-  if (token && (await verifySessionToken(token))) {
+  const session = token ? await parseSessionToken(token) : null;
+  if (session) {
+    if (session.mustChangePassword) {
+      redirect(`/${locale}/admin/blog/account?firstLogin=1`);
+    }
+    if (!canAccessFullAdmin(session.role)) {
+      redirect(`/${locale}/admin/blog`);
+    }
     redirect(`/${locale}/admin`);
   }
 

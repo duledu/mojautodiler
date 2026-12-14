@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { getDealerSettings, upsertDealerSettings } from '@/lib/db/settings';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const settings = await getDealerSettings();
     return NextResponse.json({ success: true, settings });
@@ -11,6 +15,9 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const body = await request.json() as Record<string, string | undefined>;
 

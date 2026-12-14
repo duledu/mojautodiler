@@ -1,12 +1,14 @@
-import type {
-  BlogCategory as PrismaBlogCategory,
-  BlogPost as PrismaBlogPost,
-  BlogPostRelation as PrismaBlogPostRelation,
-  BlogPostStatus as PrismaBlogPostStatus,
-  BlogPostVehicle as PrismaBlogPostVehicle,
-  Dealer as PrismaDealer,
-  Vehicle as PrismaVehicle,
-  VehicleMedia as PrismaVehicleMedia,
+import {
+  Prisma,
+  type BlogCategory as PrismaBlogCategory,
+  type BlogPost as PrismaBlogPost,
+  type BlogPostRelation as PrismaBlogPostRelation,
+  type BlogPostRevision as PrismaBlogPostRevision,
+  type BlogPostStatus as PrismaBlogPostStatus,
+  type BlogPostVehicle as PrismaBlogPostVehicle,
+  type Dealer as PrismaDealer,
+  type Vehicle as PrismaVehicle,
+  type VehicleMedia as PrismaVehicleMedia,
 } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { toAppVehicle } from '@/lib/db/mappers';
@@ -23,7 +25,10 @@ import {
 } from '@/lib/blog-content';
 import type {
   AffiliatePlacement,
+  BlogActorInfo,
   BlogCategory,
+  BlogContentDocument,
+  BlogEditorialStatus,
   BlogLocale,
   BlogPostAdminDetail,
   BlogPostAdminListOptions,
@@ -31,8 +36,11 @@ import type {
   BlogPostPublicDetail,
   BlogPostPublicListOptions,
   BlogPostPublicSummary,
+  BlogPostRevisionItem,
   BlogPostStatus,
   BlogRelatedPostSummary,
+  BlogTagSummary,
+  BlogWorkingDraft,
   CreateBlogPostInput,
   PaginatedBlogResult,
   UpdateBlogPostInput,
@@ -75,6 +83,38 @@ export function toAppBlogStatus(status: PrismaBlogPostStatus): BlogPostStatus {
     ARCHIVED: 'archived',
   };
   return map[status] ?? 'draft';
+}
+
+export function computeBlogEditorialStatus(
+  status: BlogPostStatus,
+  publishedAt: Date | string | null | undefined,
+  now: Date = new Date(),
+): BlogEditorialStatus {
+  if (status === 'archived') return 'archived';
+  if (status === 'draft') return 'draft';
+  if (publishedAt) {
+    const pubDate = publishedAt instanceof Date ? publishedAt : new Date(publishedAt);
+    if (!Number.isNaN(pubDate.getTime()) && pubDate.getTime() > now.getTime()) {
+      return 'scheduled';
+    }
+  }
+  return 'published';
+}
+
+export function normalizeBlogTags(tags: readonly string[] | undefined): string[] {
+  if (!Array.isArray(tags)) return [];
+  const seen = new Set<string>();
+  const normalized: string[] = [];
+  for (const raw of tags) {
+    const cleaned = assertSafeText(String(raw ?? ''), 'tags').trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    normalized.push(cleaned);
+    if (normalized.length >= 20) break;
+  }
+  return normalized;
 }
 
 export function toAppBlogCategory(row: PrismaBlogCategory): BlogCategory {
@@ -121,6 +161,7 @@ type PrismaPostWithAdminRelations = PrismaBlogPost & {
   category?: PrismaBlogCategory | null;
   relatedVehicles?: PrismaBlogPostVehicle[];
   relatedFrom?: PrismaBlogPostRelation[];
+  _count?: { revisions?: number };
 };
 
 type PrismaVehicleWithDealer = PrismaVehicle & {
@@ -145,13 +186,57 @@ type PrismaPostWithPublicRelations = PrismaBlogPost & {
 export type BlogDatabaseClient = Pick<
   typeof prisma,
   'blogPost' | 'blogCategory' | 'blogPostVehicle' | 'blogPostRelation' | 'vehicle' | '$transaction'
->;
+> & {
+  blogPostRevision?: typeof prisma.blogPostRevision;
+};
 
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
+
+function parseWorkingDraft(
+  rawDraft: unknown,
+  updatedAt: Date | null | undefined,
+): BlogWorkingDraft | null {
+  if (!rawDraft || typeof rawDraft !== 'object') return null;
+  const d = rawDraft as Record<string, unknown>;
+  if (typeof d.title !== 'string' || typeof d.slug !== 'string') return null;
+  const rawContent =
+    typeof d.content === 'string'
+      ? d.content
+      : d.content
+        ? JSON.stringify(d.content)
+        : '';
+  return {
+    title: d.title,
+    slug: d.slug,
+    excerpt: typeof d.excerpt === 'string' ? d.excerpt : '',
+    content: parseBlogContent(rawContent, { fallbackOnCorrupt: true }),
+    featuredImage: sanitizeBlogImageUrl(typeof d.featuredImage === 'string' ? d.featuredImage : null),
+    featuredImageAlt: typeof d.featuredImageAlt === 'string' ? d.featuredImageAlt : null,
+    featuredImageR2Key: typeof d.featuredImageR2Key === 'string' ? d.featuredImageR2Key : null,
+    seoTitle: typeof d.seoTitle === 'string' ? d.seoTitle : null,
+    metaDescription: typeof d.metaDescription === 'string' ? d.metaDescription : null,
+    ogImage: sanitizeBlogImageUrl(typeof d.ogImage === 'string' ? d.ogImage : null),
+    canonicalUrl: typeof d.canonicalUrl === 'string' ? d.canonicalUrl : null,
+    noindex: Boolean(d.noindex),
+    authorName: typeof d.authorName === 'string' && d.authorName.trim() ? d.authorName : 'Moj Auto Diler',
+    categoryId: typeof d.categoryId === 'string' && d.categoryId.trim() ? d.categoryId : null,
+    tags: Array.isArray(d.tags) ? d.tags.map((t) => String(t)).filter(Boolean) : [],
+    updatedAt:
+      typeof d.updatedAt === 'string'
+        ? d.updatedAt
+        : updatedAt
+          ? updatedAt.toISOString()
+          : new Date().toISOString(),
+  };
+}
 
 function toAdminSummary(
   row: PrismaBlogPost & { category?: PrismaBlogCategory | null },
 ): BlogPostAdminSummary {
+  const appStatus = toAppBlogStatus(row.status);
+  const rawTags = (row as { tags?: string[] }).tags;
+  const rawDraft = (row as { workingDraft?: unknown }).workingDraft;
+  const rawDraftUpdatedAt = (row as { workingDraftUpdatedAt?: Date | null }).workingDraftUpdatedAt;
   return {
     id: row.id,
     trackingId: getBlogTrackingId(row),
@@ -164,7 +249,11 @@ function toAdminSummary(
     authorName: row.authorName,
     categoryId: row.categoryId ?? null,
     category: row.category ? toAppBlogCategory(row.category) : null,
-    status: toAppBlogStatus(row.status),
+    tags: Array.isArray(rawTags) ? rawTags : [],
+    status: appStatus,
+    editorialStatus: computeBlogEditorialStatus(appStatus, row.publishedAt),
+    hasWorkingDraft: Boolean(rawDraft),
+    workingDraftUpdatedAt: rawDraftUpdatedAt ? rawDraftUpdatedAt.toISOString() : null,
     noindex: row.noindex,
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
@@ -174,6 +263,8 @@ function toAdminSummary(
 
 function toAdminDetail(row: PrismaPostWithAdminRelations): BlogPostAdminDetail {
   const summary = toAdminSummary(row);
+  const rawDraft = (row as { workingDraft?: unknown }).workingDraft;
+  const rawDraftUpdatedAt = (row as { workingDraftUpdatedAt?: Date | null }).workingDraftUpdatedAt;
   return {
     ...summary,
     content: parseBlogContent(row.content, { fallbackOnCorrupt: true }),
@@ -196,6 +287,36 @@ function toAdminDetail(row: PrismaPostWithAdminRelations): BlogPostAdminDetail {
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((rp) => rp.relatedPostId),
+    workingDraft: parseWorkingDraft(rawDraft, rawDraftUpdatedAt),
+    revisionCount: row._count?.revisions ?? 0,
+  };
+}
+
+function toAppBlogRevision(row: PrismaBlogPostRevision): BlogPostRevisionItem {
+  return {
+    id: row.id,
+    postId: row.postId,
+    revisionNumber: row.revisionNumber,
+    action: row.action,
+    status: toAppBlogStatus(row.status),
+    publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+    title: row.title,
+    slug: row.slug,
+    excerpt: row.excerpt,
+    content: parseBlogContent(row.content, { fallbackOnCorrupt: true }),
+    featuredImage: sanitizeBlogImageUrl(row.featuredImage),
+    featuredImageAlt: row.featuredImageAlt ?? null,
+    seoTitle: row.seoTitle ?? null,
+    metaDescription: row.metaDescription ?? null,
+    ogImage: sanitizeBlogImageUrl(row.ogImage),
+    canonicalUrl: row.canonicalUrl ?? null,
+    noindex: row.noindex,
+    authorName: row.authorName,
+    categoryId: row.categoryId ?? null,
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    createdByEmail: row.createdByEmail ?? null,
+    createdByName: row.createdByName ?? null,
+    createdAt: row.createdAt.toISOString(),
   };
 }
 
@@ -430,6 +551,78 @@ export async function getRelatedAvailableVehiclesForPost(
   return filterAvailableVehicleRows(combined).slice(0, limit);
 }
 
+// ─── Helpers: Excerpt Fallback & Revision Snapshots ───────────────────────────
+
+function extractExcerptFallback(content: BlogContentDocument | string | undefined, fallbackTitle: string): string {
+  try {
+    const serialized =
+      typeof content === 'string'
+        ? content
+        : content
+          ? serializeBlogContent(content)
+          : '';
+    if (serialized) {
+      const parsed = parseBlogContent(serialized, { fallbackOnCorrupt: true });
+      for (const block of parsed.blocks) {
+        if (block.type === 'paragraph' || block.type === 'heading' || block.type === 'blockquote') {
+          const text = block.children
+            .map((c) => ('text' in c && typeof c.text === 'string' ? c.text : ''))
+            .join('')
+            .trim();
+          if (text) return text.slice(0, 180);
+        }
+      }
+    }
+  } catch {
+    // ignore fallback extraction error
+  }
+  return fallbackTitle.slice(0, 180);
+}
+
+async function recordRevisionSnapshot(
+  postRow: PrismaBlogPost,
+  action: string,
+  actor: BlogActorInfo | undefined,
+  db: BlogDatabaseClient,
+): Promise<void> {
+  if (!db.blogPostRevision || typeof db.blogPostRevision.create !== 'function') {
+    return;
+  }
+  const latest = await db.blogPostRevision.findFirst({
+    where: { postId: postRow.id },
+    orderBy: { revisionNumber: 'desc' },
+    select: { revisionNumber: true },
+  });
+  const revisionNumber = (latest?.revisionNumber ?? 0) + 1;
+  const rawTags = (postRow as { tags?: string[] }).tags;
+
+  await db.blogPostRevision.create({
+    data: {
+      postId: postRow.id,
+      revisionNumber,
+      action,
+      status: postRow.status,
+      publishedAt: postRow.publishedAt,
+      title: postRow.title,
+      slug: postRow.slug,
+      excerpt: postRow.excerpt,
+      content: postRow.content,
+      featuredImage: postRow.featuredImage,
+      featuredImageAlt: postRow.featuredImageAlt,
+      seoTitle: postRow.seoTitle,
+      metaDescription: postRow.metaDescription,
+      ogImage: postRow.ogImage,
+      canonicalUrl: postRow.canonicalUrl,
+      noindex: postRow.noindex,
+      authorName: postRow.authorName,
+      categoryId: postRow.categoryId,
+      tags: Array.isArray(rawTags) ? rawTags : [],
+      createdByEmail: actor?.email?.trim() || null,
+      createdByName: actor?.name?.trim() || null,
+    },
+  });
+}
+
 // ─── Admin Write Operations ───────────────────────────────────────────────────
 
 /**
@@ -446,7 +639,10 @@ export async function createBlogPost(
     throw new BlogContentValidationError('Article title is required.');
   }
 
-  const excerpt = assertSafeText(input.excerpt ?? '', 'excerpt').trim();
+  let excerpt = assertSafeText(input.excerpt ?? '', 'excerpt').trim();
+  if (!excerpt && input.saveMode === 'autosave') {
+    excerpt = extractExcerptFallback(input.content, title);
+  }
   if (!excerpt) {
     throw new BlogContentValidationError('Article excerpt is required.');
   }
@@ -479,6 +675,7 @@ export async function createBlogPost(
     input.affiliatePlacement,
   );
   const affiliateCtaEnabled = Boolean(input.affiliateCtaEnabled);
+  const normalizedTags = normalizeBlogTags(input.tags);
 
   const relatedVehicleIds = deduplicateIds(input.relatedVehicleIds) ?? [];
   const relatedPostIds = deduplicateIds(input.relatedPostIds) ?? [];
@@ -504,6 +701,7 @@ export async function createBlogPost(
       authorName:
         normalizeOptionalString(input.authorName, 'authorName') ?? 'Moj Auto Diler',
       categoryId: input.categoryId?.trim() || null,
+      tags: normalizedTags,
       status: dbStatus,
       publishedAt,
       relatedBrand: normalizeOptionalString(input.relatedBrand, 'relatedBrand') ?? null,
@@ -540,13 +738,24 @@ export async function createBlogPost(
     },
   });
 
+  if (input.saveMode !== 'autosave') {
+    const now = new Date();
+    const initialAction =
+      dbStatus === 'PUBLISHED'
+        ? (publishedAt && publishedAt > now ? 'schedule' : 'publish')
+        : 'create';
+    await recordRevisionSnapshot(created, initialAction, input.actor, db);
+  }
+
   return toAdminDetail(created);
 }
 
 /**
  * Updates an existing blog post by ID.
- * Validates slug uniqueness on change, transitions `publishedAt` when publishing,
- * and optionally replaces `relatedVehicles` / `relatedPosts` join rows.
+ * - For currently live (`PUBLISHED` and `publishedAt <= now`) articles, `working_draft`
+ *   and `autosave` modes store edits safely in `workingDraft` without modifying live columns.
+ * - `publish_draft` or manual live updates promote changes to live columns, clear `workingDraft`,
+ *   and record a new revision snapshot.
  */
 export async function updateBlogPost(
   id: string,
@@ -566,25 +775,170 @@ export async function updateBlogPost(
     throw new BlogNotFoundError(`Blog post "${id}" not found.`);
   }
 
+  const now = new Date();
+  const isCurrentlyLive =
+    existing.status === 'PUBLISHED' &&
+    Boolean(existing.publishedAt && existing.publishedAt <= now);
+
+  const existingDraft = parseWorkingDraft(
+    (existing as { workingDraft?: unknown }).workingDraft,
+    (existing as { workingDraftUpdatedAt?: Date | null }).workingDraftUpdatedAt,
+  );
+  const existingTags = Array.isArray((existing as { tags?: string[] }).tags)
+    ? (existing as { tags: string[] }).tags
+    : [];
+
+  // ── Working-draft branch for already-live published articles ────────────────
+  if (
+    isCurrentlyLive &&
+    (input.saveMode === 'working_draft' || input.saveMode === 'autosave')
+  ) {
+    const draftTitle =
+      input.title !== undefined
+        ? assertSafeText(input.title, 'title').trim()
+        : (existingDraft?.title ?? existing.title);
+    if (!draftTitle) {
+      throw new BlogContentValidationError('Article title cannot be empty.');
+    }
+
+    let draftExcerpt =
+      input.excerpt !== undefined
+        ? assertSafeText(input.excerpt, 'excerpt').trim()
+        : (existingDraft?.excerpt ?? existing.excerpt);
+    if (!draftExcerpt && input.saveMode === 'autosave') {
+      draftExcerpt = extractExcerptFallback(input.content, draftTitle);
+    }
+    if (!draftExcerpt) {
+      throw new BlogContentValidationError('Article excerpt cannot be empty.');
+    }
+
+    let draftSlug = existingDraft?.slug ?? existing.slug;
+    if (input.slug !== undefined) {
+      draftSlug = resolveSlug(input.slug, draftTitle);
+      if (draftSlug !== existing.slug) {
+        const conflict = await db.blogPost.findUnique({ where: { slug: draftSlug } });
+        if (conflict && conflict.id !== id) {
+          throw new BlogSlugConflictError(draftSlug);
+        }
+      }
+    }
+
+    const draftContentDoc =
+      input.content !== undefined
+        ? parseBlogContent(serializeBlogContent(input.content), { fallbackOnCorrupt: true })
+        : (existingDraft?.content ?? parseBlogContent(existing.content, { fallbackOnCorrupt: true }));
+
+    const draftFeaturedImage =
+      input.featuredImage !== undefined
+        ? (normalizeOptionalImageUrl(input.featuredImage, 'featuredImage') ?? null)
+        : (existingDraft?.featuredImage ?? existing.featuredImage);
+
+    const draftFeaturedImageAlt =
+      input.featuredImageAlt !== undefined
+        ? (normalizeOptionalString(input.featuredImageAlt, 'featuredImageAlt') ?? null)
+        : (existingDraft?.featuredImageAlt ?? existing.featuredImageAlt);
+
+    if (draftFeaturedImage && !draftFeaturedImageAlt && input.saveMode !== 'autosave') {
+      throw new BlogContentValidationError(
+        'featuredImageAlt is required when featuredImage is set.',
+      );
+    }
+
+    const draftUpdatedAt = new Date();
+    const workingDraftPayload: BlogWorkingDraft = {
+      title: draftTitle,
+      slug: draftSlug,
+      excerpt: draftExcerpt,
+      content: draftContentDoc,
+      featuredImage: draftFeaturedImage,
+      featuredImageAlt: draftFeaturedImageAlt,
+      featuredImageR2Key:
+        input.featuredImageR2Key !== undefined
+          ? (normalizeOptionalString(input.featuredImageR2Key, 'featuredImageR2Key') ?? null)
+          : (existingDraft?.featuredImageR2Key ?? existing.featuredImageR2Key ?? null),
+      seoTitle:
+        input.seoTitle !== undefined
+          ? (normalizeOptionalString(input.seoTitle, 'seoTitle') ?? null)
+          : (existingDraft?.seoTitle ?? existing.seoTitle ?? null),
+      metaDescription:
+        input.metaDescription !== undefined
+          ? (normalizeOptionalString(input.metaDescription, 'metaDescription') ?? null)
+          : (existingDraft?.metaDescription ?? existing.metaDescription ?? null),
+      ogImage:
+        input.ogImage !== undefined
+          ? (normalizeOptionalImageUrl(input.ogImage, 'ogImage') ?? null)
+          : (existingDraft?.ogImage ?? existing.ogImage ?? null),
+      canonicalUrl:
+        input.canonicalUrl !== undefined
+          ? (normalizeOptionalCanonicalUrl(input.canonicalUrl) ?? null)
+          : (existingDraft?.canonicalUrl ?? existing.canonicalUrl ?? null),
+      noindex:
+        input.noindex !== undefined
+          ? Boolean(input.noindex)
+          : (existingDraft?.noindex ?? existing.noindex),
+      authorName:
+        input.authorName !== undefined
+          ? (normalizeOptionalString(input.authorName, 'authorName') ?? 'Moj Auto Diler')
+          : (existingDraft?.authorName ?? existing.authorName),
+      categoryId:
+        input.categoryId !== undefined
+          ? (input.categoryId?.trim() || null)
+          : (existingDraft?.categoryId ?? existing.categoryId ?? null),
+      tags:
+        input.tags !== undefined
+          ? normalizeBlogTags(input.tags)
+          : (existingDraft?.tags ?? existingTags),
+      updatedAt: draftUpdatedAt.toISOString(),
+    };
+
+    const updatedWithDraft = await db.blogPost.update({
+      where: { id },
+      data: {
+        workingDraft: workingDraftPayload as unknown as Prisma.InputJsonValue,
+        workingDraftUpdatedAt: draftUpdatedAt,
+      },
+      include: {
+        category: true,
+        relatedVehicles: { orderBy: { sortOrder: 'asc' } },
+        relatedFrom: { orderBy: { sortOrder: 'asc' } },
+      },
+    });
+
+    return toAdminDetail(updatedWithDraft);
+  }
+
+  // ── Standard / live update branch ───────────────────────────────────────────
+  const promoteDraft =
+    input.saveMode === 'publish_draft' ? existingDraft : null;
+
   const nextTitle =
     input.title !== undefined
       ? assertSafeText(input.title, 'title').trim()
-      : existing.title;
+      : (promoteDraft?.title ?? existing.title);
   if (!nextTitle) {
     throw new BlogContentValidationError('Article title cannot be empty.');
   }
 
-  const nextExcerpt =
+  let nextExcerpt =
     input.excerpt !== undefined
       ? assertSafeText(input.excerpt, 'excerpt').trim()
-      : existing.excerpt;
+      : (promoteDraft?.excerpt ?? existing.excerpt);
+  if (!nextExcerpt && input.saveMode === 'autosave') {
+    nextExcerpt = extractExcerptFallback(input.content, nextTitle);
+  }
   if (!nextExcerpt) {
     throw new BlogContentValidationError('Article excerpt cannot be empty.');
   }
 
+  const desiredSlugInput =
+    input.slug !== undefined
+      ? input.slug
+      : promoteDraft && promoteDraft.slug !== existing.slug
+        ? promoteDraft.slug
+        : undefined;
   let nextSlug = existing.slug;
-  if (input.slug !== undefined) {
-    nextSlug = resolveSlug(input.slug, nextTitle);
+  if (desiredSlugInput !== undefined) {
+    nextSlug = resolveSlug(desiredSlugInput, nextTitle);
     if (nextSlug !== existing.slug) {
       const conflict = await db.blogPost.findUnique({ where: { slug: nextSlug } });
       if (conflict && conflict.id !== id) {
@@ -596,7 +950,9 @@ export async function updateBlogPost(
   const nextContent =
     input.content !== undefined
       ? serializeBlogContent(input.content)
-      : existing.content;
+      : promoteDraft
+        ? serializeBlogContent(promoteDraft.content)
+        : existing.content;
 
   const nextStatus =
     input.status !== undefined ? toDbBlogStatus(input.status) : existing.status;
@@ -613,7 +969,7 @@ export async function updateBlogPost(
         ? false
         : isTransitioningOutOfPublished
           ? true
-          : existing.noindex;
+          : (promoteDraft?.noindex ?? existing.noindex);
 
   let nextPublishedAt = existing.publishedAt;
   if (input.publishedAt !== undefined) {
@@ -625,14 +981,18 @@ export async function updateBlogPost(
   const nextFeaturedImage =
     input.featuredImage !== undefined
       ? (normalizeOptionalImageUrl(input.featuredImage, 'featuredImage') ?? null)
-      : existing.featuredImage;
+      : promoteDraft
+        ? (normalizeOptionalImageUrl(promoteDraft.featuredImage, 'featuredImage') ?? null)
+        : existing.featuredImage;
 
   const nextFeaturedImageAlt =
     input.featuredImageAlt !== undefined
       ? (normalizeOptionalString(input.featuredImageAlt, 'featuredImageAlt') ?? null)
-      : existing.featuredImageAlt;
+      : promoteDraft
+        ? (normalizeOptionalString(promoteDraft.featuredImageAlt, 'featuredImageAlt') ?? null)
+        : existing.featuredImageAlt;
 
-  if (nextFeaturedImage && !nextFeaturedImageAlt) {
+  if (nextFeaturedImage && !nextFeaturedImageAlt && input.saveMode !== 'autosave') {
     throw new BlogContentValidationError(
       'featuredImageAlt is required when featuredImage is set.',
     );
@@ -643,8 +1003,62 @@ export async function updateBlogPost(
       ? validateAffiliatePlacement(input.affiliatePlacement)
       : validateAffiliatePlacement(existing.affiliatePlacement);
 
+  const nextTags =
+    input.tags !== undefined
+      ? normalizeBlogTags(input.tags)
+      : promoteDraft
+        ? normalizeBlogTags(promoteDraft.tags)
+        : undefined;
+
   const relatedVehicleIds = deduplicateIds(input.relatedVehicleIds);
   const relatedPostIds = deduplicateIds(input.relatedPostIds, id);
+  const shouldClearWorkingDraft =
+    input.saveMode === 'publish_draft' ||
+    Boolean(existingDraft) ||
+    isTransitioningOutOfPublished;
+
+  const nextSeoTitle =
+    input.seoTitle !== undefined
+      ? (normalizeOptionalString(input.seoTitle, 'seoTitle') ?? null)
+      : promoteDraft
+        ? (normalizeOptionalString(promoteDraft.seoTitle, 'seoTitle') ?? null)
+        : undefined;
+  const nextMetaDescription =
+    input.metaDescription !== undefined
+      ? (normalizeOptionalString(input.metaDescription, 'metaDescription') ?? null)
+      : promoteDraft
+        ? (normalizeOptionalString(promoteDraft.metaDescription, 'metaDescription') ?? null)
+        : undefined;
+  const nextOgImage =
+    input.ogImage !== undefined
+      ? (normalizeOptionalImageUrl(input.ogImage, 'ogImage') ?? null)
+      : promoteDraft
+        ? (normalizeOptionalImageUrl(promoteDraft.ogImage, 'ogImage') ?? null)
+        : undefined;
+  const nextCanonicalUrl =
+    input.canonicalUrl !== undefined
+      ? (normalizeOptionalCanonicalUrl(input.canonicalUrl) ?? null)
+      : promoteDraft
+        ? (normalizeOptionalCanonicalUrl(promoteDraft.canonicalUrl) ?? null)
+        : undefined;
+  const nextAuthorName =
+    input.authorName !== undefined
+      ? (normalizeOptionalString(input.authorName, 'authorName') ?? 'Moj Auto Diler')
+      : promoteDraft
+        ? (normalizeOptionalString(promoteDraft.authorName, 'authorName') ?? 'Moj Auto Diler')
+        : undefined;
+  const nextCategoryId =
+    input.categoryId !== undefined
+      ? (input.categoryId?.trim() || null)
+      : promoteDraft
+        ? (promoteDraft.categoryId?.trim() || null)
+        : undefined;
+  const nextFeaturedImageR2Key =
+    input.featuredImageR2Key !== undefined
+      ? (normalizeOptionalString(input.featuredImageR2Key, 'featuredImageR2Key') ?? null)
+      : promoteDraft
+        ? (normalizeOptionalString(promoteDraft.featuredImageR2Key, 'featuredImageR2Key') ?? null)
+        : undefined;
 
   const updated = await db.blogPost.update({
     where: { id },
@@ -655,41 +1069,21 @@ export async function updateBlogPost(
       content: nextContent,
       featuredImage: nextFeaturedImage,
       featuredImageAlt: nextFeaturedImageAlt,
-      ...(input.featuredImageR2Key !== undefined
-        ? {
-            featuredImageR2Key:
-              normalizeOptionalString(
-                input.featuredImageR2Key,
-                'featuredImageR2Key',
-              ) ?? null,
-          }
+      ...(nextFeaturedImageR2Key !== undefined
+        ? { featuredImageR2Key: nextFeaturedImageR2Key }
         : {}),
-      ...(input.seoTitle !== undefined
-        ? { seoTitle: normalizeOptionalString(input.seoTitle, 'seoTitle') ?? null }
+      ...(nextSeoTitle !== undefined ? { seoTitle: nextSeoTitle } : {}),
+      ...(nextMetaDescription !== undefined
+        ? { metaDescription: nextMetaDescription }
         : {}),
-      ...(input.metaDescription !== undefined
-        ? {
-            metaDescription:
-              normalizeOptionalString(input.metaDescription, 'metaDescription') ??
-              null,
-          }
-        : {}),
-      ...(input.ogImage !== undefined
-        ? { ogImage: normalizeOptionalImageUrl(input.ogImage, 'ogImage') ?? null }
-        : {}),
-      ...(input.canonicalUrl !== undefined
-        ? { canonicalUrl: normalizeOptionalCanonicalUrl(input.canonicalUrl) ?? null }
-        : {}),
+      ...(nextOgImage !== undefined ? { ogImage: nextOgImage } : {}),
+      ...(nextCanonicalUrl !== undefined ? { canonicalUrl: nextCanonicalUrl } : {}),
       noindex: nextNoindex,
-      ...(input.authorName !== undefined
-        ? {
-            authorName:
-              normalizeOptionalString(input.authorName, 'authorName') ??
-              'Moj Auto Diler',
-          }
-        : {}),
-      ...(input.categoryId !== undefined
-        ? { categoryId: input.categoryId?.trim() || null }
+      ...(nextAuthorName !== undefined ? { authorName: nextAuthorName } : {}),
+      ...(nextCategoryId !== undefined ? { categoryId: nextCategoryId } : {}),
+      ...(nextTags !== undefined ? { tags: nextTags } : {}),
+      ...(shouldClearWorkingDraft
+        ? { workingDraft: Prisma.DbNull, workingDraftUpdatedAt: null }
         : {}),
       status: nextStatus,
       publishedAt: nextPublishedAt,
@@ -738,6 +1132,48 @@ export async function updateBlogPost(
             },
           }
         : {}),
+    },
+    include: {
+      category: true,
+      relatedVehicles: { orderBy: { sortOrder: 'asc' } },
+      relatedFrom: { orderBy: { sortOrder: 'asc' } },
+    },
+  });
+
+  if (input.saveMode !== 'autosave') {
+    let revisionAction = 'save';
+    if (input.saveMode === 'publish_draft') {
+      revisionAction = 'publish_draft';
+    } else if (isTransitioningToPublished) {
+      revisionAction = nextPublishedAt && nextPublishedAt > now ? 'schedule' : 'publish';
+    } else if (nextStatus === 'PUBLISHED' && nextPublishedAt && nextPublishedAt > now) {
+      revisionAction = 'schedule';
+    } else if (isTransitioningOutOfPublished) {
+      revisionAction = nextStatus === 'ARCHIVED' ? 'archive' : 'unpublish';
+    }
+    await recordRevisionSnapshot(updated, revisionAction, input.actor, db);
+  }
+
+  return toAdminDetail(updated);
+}
+
+/**
+ * Discards the unpublished working draft for a published article without altering live content.
+ */
+export async function discardBlogWorkingDraft(
+  id: string,
+  db: BlogDatabaseClient = prisma,
+): Promise<BlogPostAdminDetail> {
+  const existing = await db.blogPost.findUnique({ where: { id } });
+  if (!existing) {
+    throw new BlogNotFoundError(`Blog post "${id}" not found.`);
+  }
+
+  const updated = await db.blogPost.update({
+    where: { id },
+    data: {
+      workingDraft: Prisma.DbNull,
+      workingDraftUpdatedAt: null,
     },
     include: {
       category: true,
@@ -821,6 +1257,7 @@ export async function getBlogPostByIdForAdmin(
       category: true,
       relatedVehicles: { orderBy: { sortOrder: 'asc' } },
       relatedFrom: { orderBy: { sortOrder: 'asc' } },
+      ...(db.blogPostRevision ? { _count: { select: { revisions: true } } } : {}),
     },
   });
   return row ? toAdminDetail(row) : null;
@@ -835,20 +1272,50 @@ export async function listBlogPostsForAdmin(
     options.pageSize,
   );
   const search = options.search?.trim();
+  const now = new Date();
 
-  const where = {
-    ...(options.status ? { status: toDbBlogStatus(options.status) } : {}),
-    ...(options.categoryId ? { categoryId: options.categoryId } : {}),
-    ...(search
-      ? {
-          OR: [
-            { title: { contains: search, mode: 'insensitive' as const } },
-            { slug: { contains: search, mode: 'insensitive' as const } },
-            { excerpt: { contains: search, mode: 'insensitive' as const } },
-          ],
-        }
-      : {}),
-  };
+  let statusWhere: Record<string, unknown> = {};
+  if (options.editorialStatus === 'draft') {
+    statusWhere = { status: 'DRAFT' };
+  } else if (options.editorialStatus === 'archived') {
+    statusWhere = { status: 'ARCHIVED' };
+  } else if (options.editorialStatus === 'scheduled') {
+    statusWhere = { status: 'PUBLISHED', publishedAt: { gt: now } };
+  } else if (options.editorialStatus === 'published') {
+    statusWhere = {
+      status: 'PUBLISHED',
+      OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+    };
+  } else if (options.status) {
+    statusWhere = { status: toDbBlogStatus(options.status) };
+  }
+
+  const authorFilter = options.authorName?.trim();
+  const andClauses: Record<string, unknown>[] = [];
+  if (Object.keys(statusWhere).length > 0) {
+    andClauses.push(statusWhere);
+  }
+  if (options.categoryId) {
+    andClauses.push({ categoryId: options.categoryId });
+  }
+  if (authorFilter) {
+    andClauses.push({ authorName: { equals: authorFilter, mode: 'insensitive' as const } });
+  }
+  if (search) {
+    andClauses.push({
+      OR: [
+        { title: { contains: search, mode: 'insensitive' as const } },
+        { slug: { contains: search, mode: 'insensitive' as const } },
+        { excerpt: { contains: search, mode: 'insensitive' as const } },
+      ],
+    });
+  }
+
+  const hasStatusOr = 'OR' in statusWhere;
+  const where: Record<string, unknown> =
+    hasStatusOr && search
+      ? { AND: andClauses }
+      : Object.assign({}, ...andClauses);
 
   const [rows, total] = await Promise.all([
     db.blogPost.findMany({
@@ -868,6 +1335,120 @@ export async function listBlogPostsForAdmin(
     pageSize,
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
   };
+}
+
+// ─── Revisions Management ─────────────────────────────────────────────────────
+
+export async function listBlogPostRevisions(
+  postId: string,
+  db: BlogDatabaseClient = prisma,
+): Promise<BlogPostRevisionItem[]> {
+  if (!db.blogPostRevision) return [];
+  const rows = await db.blogPostRevision.findMany({
+    where: { postId },
+    orderBy: [{ revisionNumber: 'desc' }, { createdAt: 'desc' }],
+    take: 50,
+  });
+  return rows.map(toAppBlogRevision);
+}
+
+export async function restoreBlogPostRevision(
+  postId: string,
+  revisionId: string,
+  options: { readonly mode?: 'working_draft' | 'live'; readonly actor?: BlogActorInfo } = {},
+  db: BlogDatabaseClient = prisma,
+): Promise<BlogPostAdminDetail> {
+  if (!db.blogPostRevision) {
+    throw new Error('BlogPostRevision model is not available.');
+  }
+  const [post, revision] = await Promise.all([
+    db.blogPost.findUnique({ where: { id: postId } }),
+    db.blogPostRevision.findFirst({ where: { id: revisionId, postId } }),
+  ]);
+  if (!post || !revision) {
+    throw new BlogNotFoundError('Tražena revizija ili članak nije pronađen.');
+  }
+
+  const now = new Date();
+  const isCurrentlyLive =
+    post.status === 'PUBLISHED' && Boolean(post.publishedAt && post.publishedAt <= now);
+
+  let targetSlug = revision.slug;
+  if (targetSlug !== post.slug) {
+    const conflict = await db.blogPost.findUnique({ where: { slug: targetSlug } });
+    if (conflict && conflict.id !== postId) {
+      targetSlug = post.slug;
+    }
+  }
+
+  if (isCurrentlyLive && options.mode !== 'live') {
+    const draftUpdatedAt = new Date();
+    const restoredDraft: BlogWorkingDraft = {
+      title: revision.title,
+      slug: targetSlug,
+      excerpt: revision.excerpt,
+      content: parseBlogContent(revision.content, { fallbackOnCorrupt: true }),
+      featuredImage: revision.featuredImage ?? null,
+      featuredImageAlt: revision.featuredImageAlt ?? null,
+      featuredImageR2Key: inferBlogR2KeyFromUrl(revision.featuredImage),
+      seoTitle: revision.seoTitle ?? null,
+      metaDescription: revision.metaDescription ?? null,
+      ogImage: revision.ogImage ?? null,
+      canonicalUrl: revision.canonicalUrl ?? null,
+      noindex: revision.noindex,
+      authorName: revision.authorName,
+      categoryId: revision.categoryId ?? null,
+      tags: Array.isArray(revision.tags) ? revision.tags : [],
+      updatedAt: draftUpdatedAt.toISOString(),
+    };
+
+    const updated = await db.blogPost.update({
+      where: { id: postId },
+      data: {
+        workingDraft: restoredDraft as unknown as Prisma.InputJsonValue,
+        workingDraftUpdatedAt: draftUpdatedAt,
+      },
+      include: {
+        category: true,
+        relatedVehicles: { orderBy: { sortOrder: 'asc' } },
+        relatedFrom: { orderBy: { sortOrder: 'asc' } },
+        _count: { select: { revisions: true } },
+      },
+    });
+    return toAdminDetail(updated);
+  }
+
+  const updated = await db.blogPost.update({
+    where: { id: postId },
+    data: {
+      title: revision.title,
+      slug: targetSlug,
+      excerpt: revision.excerpt,
+      content: revision.content,
+      featuredImage: revision.featuredImage,
+      featuredImageAlt: revision.featuredImageAlt,
+      featuredImageR2Key: inferBlogR2KeyFromUrl(revision.featuredImage),
+      seoTitle: revision.seoTitle,
+      metaDescription: revision.metaDescription,
+      ogImage: revision.ogImage,
+      canonicalUrl: revision.canonicalUrl,
+      noindex: isCurrentlyLive ? revision.noindex : post.noindex,
+      authorName: revision.authorName,
+      categoryId: revision.categoryId,
+      tags: Array.isArray(revision.tags) ? revision.tags : [],
+      workingDraft: Prisma.DbNull,
+      workingDraftUpdatedAt: null,
+    },
+    include: {
+      category: true,
+      relatedVehicles: { orderBy: { sortOrder: 'asc' } },
+      relatedFrom: { orderBy: { sortOrder: 'asc' } },
+      _count: { select: { revisions: true } },
+    },
+  });
+
+  await recordRevisionSnapshot(updated, 'restore', options.actor, db);
+  return toAdminDetail(updated);
 }
 
 // ─── Public Read Operations (Strictly PUBLISHED + sr + publishedAt <= now) ────
@@ -1082,6 +1663,172 @@ export async function upsertBlogCategory(
   });
 
   return toAppBlogCategory(row);
+}
+
+export async function updateBlogCategory(
+  id: string,
+  input: { name?: string; slug?: string; description?: string | null },
+  db: BlogDatabaseClient = prisma,
+): Promise<BlogCategory> {
+  const existing = await db.blogCategory.findUnique({ where: { id } });
+  if (!existing) {
+    throw new BlogNotFoundError('Kategorija nije pronađena.');
+  }
+
+  const nextName =
+    input.name !== undefined
+      ? assertSafeText(input.name, 'category.name').trim()
+      : existing.name;
+  if (!nextName) {
+    throw new BlogContentValidationError('Naziv kategorije je obavezan.');
+  }
+
+  const nextSlug =
+    input.slug !== undefined ? resolveSlug(input.slug, nextName) : existing.slug;
+  if (nextSlug !== existing.slug) {
+    const conflict = await db.blogCategory.findUnique({ where: { slug: nextSlug } });
+    if (conflict && conflict.id !== id) {
+      throw new BlogSlugConflictError(nextSlug);
+    }
+  }
+
+  const nextDescription =
+    input.description !== undefined
+      ? (normalizeOptionalString(input.description, 'category.description') ?? null)
+      : existing.description;
+
+  const updated = await db.blogCategory.update({
+    where: { id },
+    data: {
+      name: nextName,
+      slug: nextSlug,
+      description: nextDescription,
+    },
+  });
+
+  return toAppBlogCategory(updated);
+}
+
+export async function deleteBlogCategory(
+  id: string,
+  db: BlogDatabaseClient = prisma,
+): Promise<{ deletedId: string }> {
+  const existing = await db.blogCategory.findUnique({ where: { id } });
+  if (!existing) {
+    throw new BlogNotFoundError('Kategorija nije pronađena.');
+  }
+
+  await db.blogPost.updateMany({
+    where: { categoryId: id },
+    data: { categoryId: null },
+  });
+  await db.blogCategory.delete({ where: { id } });
+  return { deletedId: id };
+}
+
+export async function listBlogTags(
+  db: BlogDatabaseClient = prisma,
+): Promise<BlogTagSummary[]> {
+  if (db === prisma && !process.env.DATABASE_URL) return [];
+  try {
+    const rows = await db.blogPost.findMany({
+      select: { tags: true },
+    });
+    const map = new Map<string, { name: string; count: number }>();
+    for (const row of rows) {
+      const tags = Array.isArray((row as { tags?: string[] }).tags)
+        ? (row as { tags: string[] }).tags
+        : [];
+      const seenInPost = new Set<string>();
+      for (const rawTag of tags) {
+        const clean = rawTag.trim();
+        if (!clean) continue;
+        const key = clean.toLowerCase();
+        if (seenInPost.has(key)) continue;
+        seenInPost.add(key);
+        const existing = map.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          map.set(key, { name: clean, count: 1 });
+        }
+      }
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      a.name.localeCompare(b.name, 'sr-Latn-RS'),
+    );
+  } catch (err) {
+    if (isMissingDatabaseOrTableError(err)) return [];
+    throw err;
+  }
+}
+
+export async function renameBlogTag(
+  oldTag: string,
+  newTag: string,
+  db: BlogDatabaseClient = prisma,
+): Promise<{ updatedCount: number }> {
+  const cleanOld = assertSafeText(oldTag, 'oldTag').trim();
+  const cleanNew = assertSafeText(newTag, 'newTag').trim();
+  if (!cleanOld || !cleanNew) {
+    throw new BlogContentValidationError('Stari i novi naziv taga su obavezni.');
+  }
+
+  const rows = await db.blogPost.findMany({
+    select: { id: true, tags: true },
+  });
+
+  const oldKey = cleanOld.toLowerCase();
+  let updatedCount = 0;
+  for (const row of rows) {
+    const currentTags = Array.isArray((row as { tags?: string[] }).tags)
+      ? (row as { tags: string[] }).tags
+      : [];
+    if (!currentTags.some((t) => t.trim().toLowerCase() === oldKey)) continue;
+
+    const replaced = normalizeBlogTags(
+      currentTags.map((t) => (t.trim().toLowerCase() === oldKey ? cleanNew : t)),
+    );
+    await db.blogPost.update({
+      where: { id: row.id },
+      data: { tags: replaced },
+    });
+    updatedCount += 1;
+  }
+
+  return { updatedCount };
+}
+
+export async function deleteBlogTag(
+  tag: string,
+  db: BlogDatabaseClient = prisma,
+): Promise<{ updatedCount: number }> {
+  const cleanTag = assertSafeText(tag, 'tag').trim();
+  if (!cleanTag) {
+    throw new BlogContentValidationError('Naziv taga je obavezan.');
+  }
+
+  const rows = await db.blogPost.findMany({
+    select: { id: true, tags: true },
+  });
+
+  const targetKey = cleanTag.toLowerCase();
+  let updatedCount = 0;
+  for (const row of rows) {
+    const currentTags = Array.isArray((row as { tags?: string[] }).tags)
+      ? (row as { tags: string[] }).tags
+      : [];
+    if (!currentTags.some((t) => t.trim().toLowerCase() === targetKey)) continue;
+
+    const filtered = currentTags.filter((t) => t.trim().toLowerCase() !== targetKey);
+    await db.blogPost.update({
+      where: { id: row.id },
+      data: { tags: filtered },
+    });
+    updatedCount += 1;
+  }
+
+  return { updatedCount };
 }
 
 /**

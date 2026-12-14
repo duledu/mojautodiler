@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import {
   updateVehicle,
   deleteVehicle,
@@ -33,6 +34,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const { id } = await params;
     if (!id) {
@@ -189,9 +193,12 @@ export async function PUT(
 
 // DELETE /api/admin/vehicles/[id] — permanently delete a vehicle
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const { id } = await params;
 

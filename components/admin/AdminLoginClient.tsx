@@ -59,7 +59,12 @@ export default function AdminLoginClient({ locale, redirectTo }: Props) {
       const res = await fetch('/api/admin/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+          from: redirectTo,
+          locale,
+        }),
       });
 
       if (res.status === 429) {
@@ -71,8 +76,9 @@ export default function AdminLoginClient({ locale, redirectTo }: Props) {
         return;
       }
 
-      // Hard redirect so the middleware re-evaluates the new cookie
-      window.location.href = redirectTo;
+      const data = (await res.json().catch(() => ({}))) as { redirectTo?: string };
+      // Hard redirect so proxy and server components re-evaluate the new cookie
+      window.location.href = data.redirectTo || redirectTo;
     } catch {
       setError(t.errorGeneric);
     } finally {

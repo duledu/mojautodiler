@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { isAdminRequestAuthenticated } from '@/lib/admin-auth';
+import { canAccessFullAdmin, requireAdminApiAccess } from '@/lib/admin-auth';
 import {
   archiveBlogPost,
   BlogNotFoundError,
@@ -10,9 +10,15 @@ import {
   type BlogDatabaseClient,
 } from '@/lib/db/blog';
 import { BlogContentValidationError } from '@/lib/blog-content';
-import type { BlogPostStatus, UpdateBlogPostInput } from '@/types/blog';
+import type { BlogPostStatus, BlogSaveMode, UpdateBlogPostInput } from '@/types/blog';
 
 const ALLOWED_STATUSES = new Set<BlogPostStatus>(['draft', 'published', 'archived']);
+const ALLOWED_SAVE_MODES = new Set<BlogSaveMode>([
+  'manual',
+  'autosave',
+  'working_draft',
+  'publish_draft',
+]);
 
 function prismaCode(err: unknown): string {
   return (err as { code?: string })?.code ?? '';
@@ -23,10 +29,8 @@ export async function handleAdminBlogDetailGet(
   id: string,
   db?: BlogDatabaseClient,
 ): Promise<NextResponse> {
-  const authenticated = await isAdminRequestAuthenticated(request);
-  if (!authenticated) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(request, 'blog');
+  if (!access.ok) return access.response;
 
   if (!id || !id.trim()) {
     return NextResponse.json(
@@ -58,10 +62,9 @@ export async function handleAdminBlogDetailPut(
   id: string,
   db?: BlogDatabaseClient,
 ): Promise<NextResponse> {
-  const authenticated = await isAdminRequestAuthenticated(request);
-  if (!authenticated) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(request, 'blog');
+  if (!access.ok) return access.response;
+  const { session } = access;
 
   if (!id || !id.trim()) {
     return NextResponse.json(
@@ -92,6 +95,14 @@ export async function handleAdminBlogDetailPut(
       { status: 422 },
     );
   }
+
+  const saveMode =
+    typeof body.saveMode === 'string' &&
+    ALLOWED_SAVE_MODES.has(body.saveMode as BlogSaveMode)
+      ? (body.saveMode as BlogSaveMode)
+      : 'manual';
+
+  const canLinkVehicles = canAccessFullAdmin(session.role);
 
   try {
     const input: UpdateBlogPostInput = {
@@ -158,6 +169,9 @@ export async function handleAdminBlogDetailPut(
               typeof body.categoryId === 'string' ? body.categoryId : null,
           }
         : {}),
+      ...(Array.isArray(body.tags)
+        ? { tags: body.tags.map((t) => String(t)) }
+        : {}),
       ...(body.status !== undefined
         ? { status: body.status as BlogPostStatus }
         : {}),
@@ -167,32 +181,40 @@ export async function handleAdminBlogDetailPut(
               typeof body.publishedAt === 'string' ? body.publishedAt : null,
           }
         : {}),
-      ...(body.relatedBrand !== undefined
+      ...(canLinkVehicles && body.relatedBrand !== undefined
         ? {
             relatedBrand:
               typeof body.relatedBrand === 'string' ? body.relatedBrand : null,
           }
         : {}),
-      ...(body.relatedModel !== undefined
+      ...(canLinkVehicles && body.relatedModel !== undefined
         ? {
             relatedModel:
               typeof body.relatedModel === 'string' ? body.relatedModel : null,
           }
         : {}),
-      ...(Array.isArray(body.relatedVehicleIds)
+      ...(canLinkVehicles && Array.isArray(body.relatedVehicleIds)
         ? { relatedVehicleIds: body.relatedVehicleIds.map((v) => String(v)) }
         : {}),
       ...(Array.isArray(body.relatedPostIds)
         ? { relatedPostIds: body.relatedPostIds.map((p) => String(p)) }
         : {}),
+      saveMode,
+      actor: {
+        email: session.email,
+        name: session.name,
+      },
     };
 
     const post = await updateBlogPost(id.trim(), input, db);
-    try {
-      revalidatePath('/sitemap.xml');
-      revalidatePath('/sr/blog');
-      revalidatePath(`/sr/blog/${post.slug}`);
-    } catch { /* unit test context */ }
+    // Only revalidate public pages when live columns may have changed
+    if (saveMode !== 'working_draft' && !(post.hasWorkingDraft && saveMode === 'autosave')) {
+      try {
+        revalidatePath('/sitemap.xml');
+        revalidatePath('/sr/blog');
+        revalidatePath(`/sr/blog/${post.slug}`);
+      } catch { /* unit test context */ }
+    }
     return NextResponse.json({ success: true, post });
   } catch (err) {
     if (err instanceof BlogNotFoundError || prismaCode(err) === 'P2025') {
@@ -232,10 +254,8 @@ export async function handleAdminBlogDetailDelete(
   id: string,
   db?: BlogDatabaseClient,
 ): Promise<NextResponse> {
-  const authenticated = await isAdminRequestAuthenticated(request);
-  if (!authenticated) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(request, 'blog');
+  if (!access.ok) return access.response;
 
   if (!id || !id.trim()) {
     return NextResponse.json(

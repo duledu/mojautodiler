@@ -1,7 +1,11 @@
-import { cookies } from 'next/headers';
-import { notFound, redirect } from 'next/navigation';
-import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
-import { getBlogPostByIdForAdmin, listBlogCategories } from '@/lib/db/blog';
+import { notFound } from 'next/navigation';
+import { canAccessFullAdmin } from '@/lib/admin-auth';
+import { requireAdminPageSession } from '@/lib/admin-session-server';
+import {
+  getBlogPostByIdForAdmin,
+  listBlogCategories,
+  listBlogTags,
+} from '@/lib/db/blog';
 import { getActiveVehicles } from '@/lib/db/vehicles';
 import BlogFormClient from '@/components/admin/BlogFormClient';
 
@@ -13,17 +17,14 @@ export default async function EditBlogPostPage({
   readonly params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE)?.value;
-  const authenticated = token ? await verifySessionToken(token) : false;
-  if (!authenticated) {
-    redirect(`/${locale}/admin/login`);
-  }
+  const session = await requireAdminPageSession(locale, 'blog');
+  const canLinkVehicles = canAccessFullAdmin(session.role);
 
-  const [post, categories, availableVehicles] = await Promise.all([
+  const [post, categories, tags, availableVehicles] = await Promise.all([
     getBlogPostByIdForAdmin(id),
     listBlogCategories().catch(() => []),
-    getActiveVehicles().catch(() => []),
+    listBlogTags().catch(() => []),
+    canLinkVehicles ? getActiveVehicles().catch(() => []) : Promise.resolve([]),
   ]);
 
   if (!post) notFound();
@@ -33,7 +34,9 @@ export default async function EditBlogPostPage({
       mode="edit"
       post={post}
       initialCategories={categories}
+      initialTags={tags}
       availableVehicles={availableVehicles}
+      canLinkVehicles={canLinkVehicles}
     />
   );
 }

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import QRCode from 'qrcode';
-import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { getVehicleById } from '@/lib/db/vehicles';
 import { generateMarketingStyle } from '@/lib/ai/marketing';
 import { SITE_URL } from '@/lib/site-url';
@@ -20,15 +19,12 @@ import { SITE_URL } from '@/lib/site-url';
  * the final poster with html-to-image.
  */
 export async function POST(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   // ── Auth ────────────────────────────────────────────────────────────────────
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE)?.value;
-  if (!token || !(await verifySessionToken(token))) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(req, 'full');
+  if (!access.ok) return access.response;
 
   // ── Validate env ────────────────────────────────────────────────────────────
   if (!process.env.DATABASE_URL) {

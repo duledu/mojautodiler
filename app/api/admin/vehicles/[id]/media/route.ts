@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { prisma } from '@/lib/prisma';
 import { deleteObject } from '@/lib/r2';
 import { syncVehicleMedia } from '@/lib/db/vehicles';
@@ -46,6 +47,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   const { id: vehicleId } = await params;
 
   let url: string;
@@ -86,6 +90,9 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   const { id: vehicleId } = await params;
 
   let order: string[];

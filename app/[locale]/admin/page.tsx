@@ -1,8 +1,16 @@
 import { getVehicleStats, getAllVehicles } from '@/lib/db/vehicles';
 import { getLeadStats, getRecentLeads } from '@/lib/db/leads';
+import { requireAdminPageSession } from '@/lib/admin-session-server';
 import AdminDashboardClient from '@/components/admin/AdminDashboardClient';
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({
+  params,
+}: {
+  readonly params?: Promise<{ locale?: string }>;
+}) {
+  const { locale = 'sr' } = params ? await params : {};
+  await requireAdminPageSession(locale, 'full');
+
   const [vehicleStats, leadStats, recentLeads, allVehicles] = await Promise.all([
     getVehicleStats(),
     getLeadStats(),

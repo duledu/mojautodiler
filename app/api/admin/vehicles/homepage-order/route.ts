@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import {
   getAllVehicles,
   HomepageOrderConflictError,
@@ -12,12 +12,6 @@ import {
   computeHomepageOrderRevision,
   sortAllVehiclesForAdminOrder,
 } from '@/lib/homepage-order';
-
-async function isAdminAuthorized(request: NextRequest): Promise<boolean> {
-  const token = request.cookies.get(ADMIN_COOKIE)?.value;
-  if (!token) return false;
-  return verifySessionToken(token);
-}
 
 function invalidateHomepageCaches(): void {
   try {
@@ -31,9 +25,8 @@ function invalidateHomepageCaches(): void {
 
 // GET /api/admin/vehicles/homepage-order — returns all vehicles ordered for the homepage ordering panel
 export async function GET(request: NextRequest) {
-  if (!(await isAdminAuthorized(request))) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
 
   try {
     const vehicles = sortAllVehiclesForAdminOrder(await getAllVehicles());
@@ -49,9 +42,8 @@ export async function GET(request: NextRequest) {
 
 // PUT /api/admin/vehicles/homepage-order — atomically saves or resets homepage vehicle order
 export async function PUT(request: NextRequest) {
-  if (!(await isAdminAuthorized(request))) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
 
   try {
     const body = (await request.json()) as {

@@ -12,7 +12,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "user:create-blog-editor": "tsx scripts/create-blog-editor.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

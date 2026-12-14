@@ -2,6 +2,10 @@ import type { Vehicle } from '@/types/vehicle';
 
 export type BlogPostStatus = 'draft' | 'published' | 'archived';
 
+export type BlogEditorialStatus = 'draft' | 'scheduled' | 'published' | 'archived';
+
+export type BlogSaveMode = 'manual' | 'autosave' | 'working_draft' | 'publish_draft';
+
 export type BlogLocale = 'sr';
 
 export type AffiliatePlacement = 'none' | 'inline' | 'bottom' | 'both';
@@ -92,6 +96,56 @@ export interface BlogCategory {
   updatedAt: string;
 }
 
+export interface BlogWorkingDraft {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: BlogContentDocument;
+  featuredImage: string | null;
+  featuredImageAlt: string | null;
+  featuredImageR2Key: string | null;
+  seoTitle: string | null;
+  metaDescription: string | null;
+  ogImage: string | null;
+  canonicalUrl: string | null;
+  noindex: boolean;
+  authorName: string;
+  categoryId: string | null;
+  tags: string[];
+  updatedAt: string;
+}
+
+export interface BlogPostRevisionItem {
+  id: string;
+  postId: string;
+  revisionNumber: number;
+  action: string;
+  status: BlogPostStatus;
+  publishedAt: string | null;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: BlogContentDocument;
+  featuredImage: string | null;
+  featuredImageAlt: string | null;
+  seoTitle: string | null;
+  metaDescription: string | null;
+  ogImage: string | null;
+  canonicalUrl: string | null;
+  noindex: boolean;
+  authorName: string;
+  categoryId: string | null;
+  tags: string[];
+  createdByEmail: string | null;
+  createdByName: string | null;
+  createdAt: string;
+}
+
+export interface BlogTagSummary {
+  name: string;
+  count: number;
+}
+
 export interface BlogRelatedPostSummary {
   id: string;
   slug: string;
@@ -146,7 +200,11 @@ export interface BlogPostAdminSummary {
   authorName: string;
   categoryId: string | null;
   category: BlogCategory | null;
+  tags?: string[];
   status: BlogPostStatus;
+  editorialStatus?: BlogEditorialStatus;
+  hasWorkingDraft?: boolean;
+  workingDraftUpdatedAt?: string | null;
   noindex: boolean;
   publishedAt: string | null;
   createdAt: string;
@@ -168,11 +226,18 @@ export interface BlogPostAdminDetail extends BlogPostAdminSummary {
   affiliateLabel: string | null;
   relatedVehicleIds: string[];
   relatedPostIds: string[];
+  workingDraft?: BlogWorkingDraft | null;
+  revisionCount?: number;
 }
 
 export type BlogPost = BlogPostAdminDetail;
 
 // ─── Input & Query Contracts ──────────────────────────────────────────────────
+
+export interface BlogActorInfo {
+  readonly email?: string | null;
+  readonly name?: string | null;
+}
 
 export interface CreateBlogPostInput {
   title: string;
@@ -190,6 +255,7 @@ export interface CreateBlogPostInput {
   noindex?: boolean;
   authorName?: string;
   categoryId?: string | null;
+  tags?: string[];
   status?: BlogPostStatus;
   publishedAt?: Date | string | null;
   relatedBrand?: string | null;
@@ -199,6 +265,8 @@ export interface CreateBlogPostInput {
   affiliateLabel?: string | null;
   relatedVehicleIds?: string[];
   relatedPostIds?: string[];
+  saveMode?: BlogSaveMode;
+  actor?: BlogActorInfo;
 }
 
 export interface UpdateBlogPostInput {
@@ -216,6 +284,7 @@ export interface UpdateBlogPostInput {
   noindex?: boolean;
   authorName?: string;
   categoryId?: string | null;
+  tags?: string[];
   status?: BlogPostStatus;
   publishedAt?: Date | string | null;
   relatedBrand?: string | null;
@@ -225,11 +294,15 @@ export interface UpdateBlogPostInput {
   affiliateLabel?: string | null;
   relatedVehicleIds?: string[];
   relatedPostIds?: string[];
+  saveMode?: BlogSaveMode;
+  actor?: BlogActorInfo;
 }
 
 export interface BlogPostAdminListOptions {
   status?: BlogPostStatus;
+  editorialStatus?: BlogEditorialStatus;
   categoryId?: string;
+  authorName?: string;
   search?: string;
   page?: number;
   pageSize?: number;

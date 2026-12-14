@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequestAuthenticated } from '@/lib/admin-auth';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import {
   listBlogCategories,
   upsertBlogCategory,
@@ -11,10 +11,8 @@ export async function handleAdminBlogCategoriesGet(
   request: NextRequest,
   db?: BlogDatabaseClient,
 ): Promise<NextResponse> {
-  const authenticated = await isAdminRequestAuthenticated(request);
-  if (!authenticated) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(request, 'blog');
+  if (!access.ok) return access.response;
 
   try {
     const categories = await listBlogCategories(db);
@@ -32,10 +30,8 @@ export async function handleAdminBlogCategoriesPost(
   request: NextRequest,
   db?: BlogDatabaseClient,
 ): Promise<NextResponse> {
-  const authenticated = await isAdminRequestAuthenticated(request);
-  if (!authenticated) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(request, 'blog');
+  if (!access.ok) return access.response;
 
   let body: Record<string, unknown>;
   try {

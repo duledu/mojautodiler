@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Blockquote from '@tiptap/extension-blockquote';
@@ -91,6 +91,7 @@ const CustomTable = Table.extend({
 interface Props {
   readonly value: BlogContentDocument;
   readonly postId?: string;
+  readonly syncKey?: number;
   readonly onChange: (doc: BlogContentDocument) => void;
   readonly onValidationError?: (msg: string | null) => void;
 }
@@ -98,6 +99,7 @@ interface Props {
 export default function BlogRichTextEditor({
   value,
   postId,
+  syncKey = 0,
   onChange,
   onValidationError,
 }: Props) {
@@ -159,6 +161,11 @@ export default function BlogRichTextEditor({
       }
     },
   });
+
+  useEffect(() => {
+    if (!editor || syncKey === 0) return;
+    editor.commands.setContent(blogDocumentToTiptapJson(value), { emitUpdate: false });
+  }, [editor, syncKey, value]);
 
   if (!editor) {
     return (

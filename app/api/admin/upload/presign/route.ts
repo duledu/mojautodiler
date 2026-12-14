@@ -9,7 +9,7 @@ import {
   r2EnvDiagnostics,
 } from '@/lib/r2';
 import { getVehicleVideoUsage } from '@/lib/db/vehicles';
-import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
+import { canAccessFullAdmin, requireAdminApiAccess } from '@/lib/admin-auth';
 
 /**
  * POST /api/admin/upload/presign
@@ -25,36 +25,13 @@ import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
  * The client then PUTs the file directly to `uploadUrl` (browser → R2).
  * On 200/204 it stores `publicUrl` in the vehicle's or blog post's media fields.
  */
-export async function POST(request: NextRequest) {
-  // ── Defense-in-depth admin auth check ─────────────────────────────────────
-  const token = request.cookies.get(ADMIN_COOKIE)?.value;
-  const authenticated = token ? await verifySessionToken(token) : false;
-  if (!authenticated) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+export async function handleAdminUploadPresignPost(request: NextRequest) {
+  // ── Defense-in-depth admin auth & role check ──────────────────────────────
+  const access = await requireAdminApiAccess(request, 'blog');
+  if (!access.ok) return access.response;
+  const { session } = access;
 
-  // ── Env var preflight check ───────────────────────────────────────────────
-  const diag = r2EnvDiagnostics();
-  const missingVars = Object.entries(diag)
-    .filter(([, v]) => v === 'MISSING')
-    .map(([k]) => k);
-
-  if (missingVars.length > 0) {
-    console.error('[R2 PRESIGN] Missing env vars:', missingVars.join(', '));
-    console.error('[R2 PRESIGN] Env diagnostics:', diag);
-    return NextResponse.json(
-      {
-        error: `R2 not configured. Missing env vars: ${missingVars.join(', ')}. ` +
-               `Add them to .env.local and restart the dev server.`,
-        diagnostics: diag,
-      },
-      { status: 500 },
-    );
-  }
-
-  console.info('[R2 PRESIGN] env OK —', diag);
-
-  // ── Parse body ────────────────────────────────────────────────────────────
+  // ── Parse body first so role-scope restrictions are enforced even without R2 env
   let filename: string;
   let contentType: string;
   let size: number;
@@ -82,6 +59,35 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
+
+  // BLOG_EDITOR can ONLY upload images under scope="blog"
+  if (!canAccessFullAdmin(session.role) && (scope !== 'blog' || kind !== 'image')) {
+    return NextResponse.json(
+      { error: 'Forbidden: urednik bloga može otpremati samo slike za blog.' },
+      { status: 403 },
+    );
+  }
+
+  // ── Env var preflight check ───────────────────────────────────────────────
+  const diag = r2EnvDiagnostics();
+  const missingVars = Object.entries(diag)
+    .filter(([, v]) => v === 'MISSING')
+    .map(([k]) => k);
+
+  if (missingVars.length > 0) {
+    console.error('[R2 PRESIGN] Missing env vars:', missingVars.join(', '));
+    console.error('[R2 PRESIGN] Env diagnostics:', diag);
+    return NextResponse.json(
+      {
+        error: `R2 not configured. Missing env vars: ${missingVars.join(', ')}. ` +
+               `Add them to .env.local and restart the dev server.`,
+        diagnostics: diag,
+      },
+      { status: 500 },
+    );
+  }
+
+  console.info('[R2 PRESIGN] env OK —', diag);
 
   if (!filename || !contentType || !Number.isFinite(size) || size <= 0) {
     return NextResponse.json(
@@ -138,4 +144,8 @@ export async function POST(request: NextRequest) {
     console.error('[R2 PRESIGN] error:', msg);
     return NextResponse.json({ error: msg, diagnostics: diag }, { status: 500 });
   }
+}
+
+export async function POST(request: NextRequest) {
+  return handleAdminUploadPresignPost(request);
 }

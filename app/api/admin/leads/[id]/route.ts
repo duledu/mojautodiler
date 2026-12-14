@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { softDeleteLead, updateLeadStatus } from '@/lib/db/leads';
 import type { LeadStatus } from '@/types/lead';
 
@@ -9,6 +10,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -37,9 +41,12 @@ export async function PUT(
 
 // DELETE /api/admin/leads/[id] — soft-delete a lead
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const { id } = await params;
     if (!id) {

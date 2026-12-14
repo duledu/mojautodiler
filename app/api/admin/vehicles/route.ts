@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import {
   getAllVehicles,
   createVehicle,
@@ -24,7 +25,10 @@ function parseVideosPayload(raw: unknown): VideoSyncInput[] {
 }
 
 // GET /api/admin/vehicles — list all vehicles (all statuses)
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const vehicles = await getAllVehicles();
     return NextResponse.json({ success: true, vehicles });
@@ -35,6 +39,9 @@ export async function GET() {
 
 // POST /api/admin/vehicles — create a new vehicle
 export async function POST(request: NextRequest) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const body = await request.json();
 

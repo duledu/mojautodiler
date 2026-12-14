@@ -1,9 +1,15 @@
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
-import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
-import { listBlogCategories, listBlogPostsForAdmin } from '@/lib/db/blog';
+import { requireAdminPageSession } from '@/lib/admin-session-server';
+import {
+  listBlogCategories,
+  listBlogPostsForAdmin,
+  listBlogTags,
+} from '@/lib/db/blog';
 import AdminBlogListClient from '@/components/admin/AdminBlogListClient';
-import type { BlogCategory, BlogPostAdminSummary } from '@/types/blog';
+import type {
+  BlogCategory,
+  BlogPostAdminSummary,
+  BlogTagSummary,
+} from '@/types/blog';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,23 +19,21 @@ export default async function AdminBlogPage({
   readonly params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE)?.value;
-  const authenticated = token ? await verifySessionToken(token) : false;
-  if (!authenticated) {
-    redirect(`/${locale}/admin/login`);
-  }
+  await requireAdminPageSession(locale, 'blog');
 
   let initialPosts: BlogPostAdminSummary[] = [];
   let initialCategories: BlogCategory[] = [];
+  let initialTags: BlogTagSummary[] = [];
 
   try {
-    const [postsResult, categories] = await Promise.all([
+    const [postsResult, categories, tags] = await Promise.all([
       listBlogPostsForAdmin({ page: 1, pageSize: 50 }),
       listBlogCategories(),
+      listBlogTags(),
     ]);
     initialPosts = postsResult.items;
     initialCategories = categories;
+    initialTags = tags;
   } catch (err) {
     console.warn(
       '[ADMIN BLOG] Unable to load initial blog rows (migration may be pending):',
@@ -41,6 +45,7 @@ export default async function AdminBlogPage({
     <AdminBlogListClient
       initialPosts={initialPosts}
       initialCategories={initialCategories}
+      initialTags={initialTags}
     />
   );
 }

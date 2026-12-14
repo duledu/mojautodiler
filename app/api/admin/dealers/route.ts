@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { createDealer, getAllDealers } from '@/lib/db/dealers';
 import { slugify } from '@/lib/utils';
 
@@ -8,7 +9,10 @@ function clean(value: unknown): string | undefined {
   return text || undefined;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const dealers = await getAllDealers();
     return NextResponse.json({ success: true, dealers });
@@ -18,6 +22,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const access = await requireAdminApiAccess(request, 'full');
+  if (!access.ok) return access.response;
+
   try {
     const body = await request.json();
     const name = clean(body.name);

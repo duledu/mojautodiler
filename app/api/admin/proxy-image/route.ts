@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 
 // Block private/internal IP ranges to prevent SSRF
 function isPrivateHost(hostname: string): boolean {
@@ -29,11 +28,8 @@ function isAllowedUrl(raw: string): boolean {
 }
 
 export async function GET(req: NextRequest) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE)?.value;
-  if (!token || !(await verifySessionToken(token))) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const access = await requireAdminApiAccess(req, 'full');
+  if (!access.ok) return access.response;
 
   const raw = req.nextUrl.searchParams.get('url') ?? '';
   let url: string;

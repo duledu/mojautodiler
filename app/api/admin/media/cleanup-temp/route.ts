@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cleanupTempObjects, r2EnvDiagnostics } from '@/lib/r2';
-import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-auth';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { extractBlogContentImageUrls } from '@/lib/blog-content';
 
 /**
@@ -20,10 +20,8 @@ import { extractBlogContentImageUrls } from '@/lib/blog-content';
  */
 export async function POST(request: NextRequest) {
   // ── Auth ───────────────────────────────────────────────────────────────────
-  const authenticated = await isAuthenticated(request);
-  if (!authenticated) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const authResponse = await authorizeCleanup(request);
+  if (authResponse) return authResponse;
 
   // ── R2 preflight ───────────────────────────────────────────────────────────
   const diag = r2EnvDiagnostics();
@@ -58,18 +56,16 @@ export async function POST(request: NextRequest) {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Returns true when the request carries a valid admin session OR a valid cleanup secret. */
-async function isAuthenticated(request: NextRequest): Promise<boolean> {
+/** Returns null when authorized (cron Bearer secret OR full ADMIN/MANAGER session), else 401/403 response. */
+async function authorizeCleanup(request: NextRequest): Promise<NextResponse | null> {
   // Path 1: cron / external caller — Bearer token
   const cleanupSecret = process.env.MEDIA_CLEANUP_SECRET?.trim();
   const authHeader    = request.headers.get('authorization') ?? '';
-  if (cleanupSecret && authHeader === `Bearer ${cleanupSecret}`) return true;
+  if (cleanupSecret && authHeader === `Bearer ${cleanupSecret}`) return null;
 
-  // Path 2: admin UI — signed session cookie
-  const cookie = request.cookies.get(ADMIN_COOKIE)?.value;
-  if (cookie) return verifySessionToken(cookie);
-
-  return false;
+  // Path 2: admin UI — full admin session required (BLOG_EDITOR gets 403)
+  const access = await requireAdminApiAccess(request, 'full');
+  return access.ok ? null : access.response;
 }
 
 /**

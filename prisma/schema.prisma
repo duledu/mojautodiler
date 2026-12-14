@@ -34,6 +34,7 @@ enum LeadStatus {
 enum AdminRole {
   ADMIN
   MANAGER
+  BLOG_EDITOR
 }
 
 enum VatMode {
@@ -228,16 +229,16 @@ model Lead {
 }
 
 model AdminUser {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String
-  name         String?
-  role         AdminRole @default(ADMIN)
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String
+  name               String?
+  role               AdminRole @default(ADMIN)
+  mustChangePassword Boolean   @default(false)
+  passwordUpdatedAt  DateTime?
 
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-
-  // TODO: Add session/token relation when auth is implemented
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 model DealerSettings {
@@ -308,16 +309,21 @@ model BlogPost {
   relatedModel        String?
 
   // Optional carVertical affiliate CTA config — defaults to disabled
-  affiliateCtaEnabled Boolean           @default(false)
-  affiliatePlacement  String            @default("none")
-  affiliateLabel      String?
+  affiliateCtaEnabled   Boolean           @default(false)
+  affiliatePlacement    String            @default("none")
+  affiliateLabel        String?
 
-  relatedVehicles     BlogPostVehicle[]
-  relatedFrom         BlogPostRelation[] @relation("BlogPostRelatedFrom")
-  relatedTo           BlogPostRelation[] @relation("BlogPostRelatedTo")
+  tags                  String[]          @default([])
+  workingDraft          Json?
+  workingDraftUpdatedAt DateTime?
 
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
+  relatedVehicles       BlogPostVehicle[]
+  relatedFrom           BlogPostRelation[] @relation("BlogPostRelatedFrom")
+  relatedTo             BlogPostRelation[] @relation("BlogPostRelatedTo")
+  revisions             BlogPostRevision[]
+
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
 
   @@unique([locale, slug])
   @@index([status, locale, publishedAt])
@@ -356,5 +362,40 @@ model BlogPostRelation {
   @@unique([sourcePostId, relatedPostId])
   @@index([sourcePostId, sortOrder])
   @@index([relatedPostId])
+}
+
+model BlogPostRevision {
+  id               String         @id @default(cuid())
+  postId           String
+  post             BlogPost       @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  revisionNumber   Int
+  action           String         @default("save")
+  status           BlogPostStatus
+  publishedAt      DateTime?
+
+  title            String
+  slug             String
+  excerpt          String
+  content          String
+
+  featuredImage    String?
+  featuredImageAlt String?
+  seoTitle         String?
+  metaDescription  String?
+  ogImage          String?
+  canonicalUrl     String?
+  noindex          Boolean        @default(false)
+
+  authorName       String
+  categoryId       String?
+  tags             String[]       @default([])
+
+  createdByEmail   String?
+  createdByName    String?
+  createdAt        DateTime       @default(now())
+
+  @@unique([postId, revisionNumber])
+  @@index([postId, createdAt])
 }
 
