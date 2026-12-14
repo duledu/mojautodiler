@@ -162,6 +162,15 @@ describe('AdminDealersClient Layout & Content Contract', () => {
     assert.ok(source.includes('grid shrink-0 grid-cols-2'), 'Action buttons wrapper must have shrink-0');
     assert.ok(source.includes('Prikaži'), 'Hidden dealers must expose Prikaži label');
     assert.ok(source.includes('Sakrij'), 'Active dealers must expose Sakrij label');
+    assert.equal(
+      source.includes('window.innerWidth < 1280'),
+      false,
+      'AdminDealersClient must not gate scrollIntoView behind window.innerWidth < 1280',
+    );
+    assert.ok(source.includes('scroll-mt-6'), 'Form panel should apply scroll-mt-6');
+    assert.ok(source.includes('scrollIntoView'), 'Edit flow should scroll form panel into view');
+    assert.ok(source.includes('focus({ preventScroll: true })'), 'Edit flow should focus name input');
+    assert.ok(source.includes('Uređivanje partnera'), 'Form panel should display active edit banner');
 
     const { default: AdminDealersClient } = await import('../components/admin/AdminDealersClient');
     assert.equal(typeof AdminDealersClient, 'function');

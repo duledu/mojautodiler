@@ -72,6 +72,7 @@ function dealerToForm(dealer: Dealer): DealerFormState {
 export default function AdminDealersClient({ dealers: initialDealers }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   const [dealers, setDealers] = useState(initialDealers);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -81,11 +82,24 @@ export default function AdminDealersClient({ dealers: initialDealers }: Props) {
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
-  const startNew = (preserveFeedback = false) => {
+  const editingDealer = editingId ? dealers.find((d) => d.id === editingId) ?? null : null;
+
+  const bringFormIntoView = () => {
+    if (typeof window === 'undefined') return;
+    window.requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      nameInputRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const startNew = (preserveFeedback = false, focusForm = false) => {
     setEditingId(null);
     setForm(emptyForm);
     setError('');
     if (!preserveFeedback) setFeedback('');
+    if (focusForm) {
+      bringFormIntoView();
+    }
   };
 
   const startEdit = (dealer: Dealer) => {
@@ -93,9 +107,7 @@ export default function AdminDealersClient({ dealers: initialDealers }: Props) {
     setForm(dealerToForm(dealer));
     setError('');
     setFeedback('');
-    if (typeof window !== 'undefined' && window.innerWidth < 1280) {
-      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    bringFormIntoView();
   };
 
   const update = <K extends keyof DealerFormState>(key: K, value: DealerFormState[K]) => {
@@ -218,7 +230,7 @@ export default function AdminDealersClient({ dealers: initialDealers }: Props) {
         <button
           type="button"
           data-testid="dealer-new-btn"
-          onClick={() => startNew(false)}
+          onClick={() => startNew(false, true)}
           className="btn-gold inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm"
         >
           <Plus size={15} />
@@ -298,7 +310,7 @@ export default function AdminDealersClient({ dealers: initialDealers }: Props) {
                       onClick={() => startEdit(dealer)}
                       className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl border px-3 text-xs font-bold transition ${
                         isEditing
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-dark)]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
                           : 'border-[var(--color-border)] bg-white text-[var(--color-text-2)] hover:border-[var(--accent-border)] hover:text-[var(--accent-dark)]'
                       }`}
                     >
@@ -327,26 +339,41 @@ export default function AdminDealersClient({ dealers: initialDealers }: Props) {
         <aside
           ref={formRef}
           data-testid="dealer-form-panel"
-          className="rounded-3xl border border-[var(--color-border)] bg-white p-4 shadow-sm min-[390px]:p-5"
+          className={`scroll-mt-6 rounded-3xl border bg-white p-4 shadow-sm transition min-[390px]:p-5 ${
+            editingId
+              ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/25'
+              : 'border-[var(--color-border)]'
+          }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-text-placeholder)]">
-              {editingId ? 'Uredi partnera' : 'Novi partner'}
-            </p>
-            {editingId && (
+          {editingId ? (
+            <div className="flex items-start justify-between gap-2 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)]/70 px-3.5 py-2.5">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent-dark)]">
+                  Uređivanje partnera
+                </p>
+                <p className="truncate text-sm font-black text-[var(--color-text)]">
+                  {editingDealer?.name || form.name}
+                </p>
+              </div>
               <button
                 type="button"
                 data-testid="dealer-cancel-edit-btn"
                 onClick={() => startNew(false)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--color-text-muted)] hover:bg-white hover:text-[var(--color-text)]"
               >
                 <X size={13} />
                 Otkaži
               </button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-text-placeholder)]">
+                Novi partner
+              </p>
+            </div>
+          )}
           <div className="mt-4 space-y-3">
-            <Field label="Naziv"><Input testId="dealer-input-name" value={form.name} onChange={(v) => update('name', v)} /></Field>
+            <Field label="Naziv"><Input inputRef={nameInputRef} testId="dealer-input-name" value={form.name} onChange={(v) => update('name', v)} /></Field>
             <Field label="Slug"><Input testId="dealer-input-slug" value={form.slug} onChange={(v) => update('slug', v)} placeholder="auto-plac-ime" /></Field>
             <div className="grid gap-3 min-[390px]:grid-cols-2">
               <Field label="Telefon"><Input testId="dealer-input-phone" value={form.phone} onChange={(v) => update('phone', v)} /></Field>
@@ -388,7 +415,7 @@ export default function AdminDealersClient({ dealers: initialDealers }: Props) {
               className="btn-gold inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm disabled:opacity-60"
             >
               <Save size={15} />
-              {saving ? 'Čuva se...' : 'Sačuvaj partnera'}
+              {saving ? 'Čuva se...' : editingId ? 'Sačuvaj izmene' : 'Sačuvaj partnera'}
             </button>
           </div>
         </aside>
@@ -410,14 +437,17 @@ function Input({
   onChange,
   placeholder,
   testId,
+  inputRef,
 }: {
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly placeholder?: string;
   readonly testId?: string;
+  readonly inputRef?: React.RefObject<HTMLInputElement | null>;
 }) {
   return (
     <input
+      ref={inputRef}
       data-testid={testId}
       value={value}
       onChange={(e) => onChange(e.target.value)}
