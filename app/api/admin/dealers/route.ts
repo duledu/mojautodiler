@@ -1,27 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { requireAdminApiAccess } from '@/lib/admin-auth';
-import { createDealer, getAllDealers } from '@/lib/db/dealers';
+import { createDealer, getAllDealers, type DealerInput } from '@/lib/db/dealers';
 import { slugify } from '@/lib/utils';
+import type { Dealer } from '@/types/vehicle';
 
 function clean(value: unknown): string | undefined {
   const text = typeof value === 'string' ? value.trim() : '';
   return text || undefined;
 }
 
-export async function GET(request: NextRequest) {
+export async function handleAdminDealersGet(
+  request: NextRequest,
+  loadDealers: () => Promise<Dealer[]> = getAllDealers,
+) {
   const access = await requireAdminApiAccess(request, 'full');
   if (!access.ok) return access.response;
 
   try {
-    const dealers = await getAllDealers();
+    const dealers = await loadDealers();
     return NextResponse.json({ success: true, dealers });
   } catch {
-    return NextResponse.json({ success: false, error: 'Greska pri ucitavanju partnera' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Greška pri učitavanju partnera' }, { status: 500 });
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function handleAdminDealersPost(
+  request: NextRequest,
+  saveDealer: (input: DealerInput) => Promise<Dealer> = createDealer,
+) {
   const access = await requireAdminApiAccess(request, 'full');
   if (!access.ok) return access.response;
 
@@ -35,7 +42,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Naziv, telefon i lokacija su obavezni' }, { status: 400 });
     }
 
-    const dealer = await createDealer({
+    const dealer = await saveDealer({
       name,
       phone,
       location,
@@ -57,14 +64,23 @@ export async function POST(request: NextRequest) {
     try {
       revalidatePath('/sitemap.xml');
       revalidatePath('/sr/inventory');
+      revalidatePath('/sr/admin/dealers');
     } catch { /* unit test context */ }
 
     return NextResponse.json({ success: true, dealer }, { status: 201 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : '';
     if (msg.includes('Unique constraint')) {
-      return NextResponse.json({ success: false, error: 'Partner sa ovim slug-om vec postoji' }, { status: 409 });
+      return NextResponse.json({ success: false, error: 'Partner sa ovim slug-om već postoji' }, { status: 409 });
     }
-    return NextResponse.json({ success: false, error: 'Greska pri kreiranju partnera' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Greška pri kreiranju partnera' }, { status: 500 });
   }
+}
+
+export async function GET(request: NextRequest) {
+  return handleAdminDealersGet(request);
+}
+
+export async function POST(request: NextRequest) {
+  return handleAdminDealersPost(request);
 }
