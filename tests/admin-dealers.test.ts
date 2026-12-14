@@ -166,4 +166,19 @@ describe('AdminDealersClient Layout & Content Contract', () => {
     const { default: AdminDealersClient } = await import('../components/admin/AdminDealersClient');
     assert.equal(typeof AdminDealersClient, 'function');
   });
+
+  test('Service Worker bypasses localized admin and Next static chunks, and AdminLayoutShell handles stale chunk recovery', async () => {
+    const swSrc = await fs.readFile(path.join(process.cwd(), 'public/sw.js'), 'utf8');
+    assert.ok(swSrc.includes("url.pathname.startsWith('/_next/')"));
+    assert.ok(swSrc.includes('/^\\/([a-z]{2}\\/)?admin(\\/|$)/'));
+    assert.equal(swSrc.includes("  '/sr',\r\n"), false);
+    assert.equal(swSrc.includes("  '/sr',\n"), false);
+
+    const shellSrc = await fs.readFile(
+      path.join(process.cwd(), 'components/admin/AdminLayoutShell.tsx'),
+      'utf8',
+    );
+    assert.ok(shellSrc.includes('/_next/static/chunks/'));
+    assert.ok(shellSrc.includes('mad_admin_chunk_reload_ts'));
+  });
 });

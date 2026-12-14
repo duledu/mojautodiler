@@ -1,7 +1,5 @@
-const CACHE_NAME = 'mad-app-shell-v3';
+const CACHE_NAME = 'mad-app-shell-v4';
 const APP_SHELL = [
-  '/',
-  '/sr',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -36,21 +34,20 @@ self.addEventListener('fetch', (event) => {
   // Never intercept non-GET requests
   if (request.method !== 'GET') return;
 
-  // Never intercept API or admin routes
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
+  // Never intercept API, Next.js build assets, or admin routes (including localized /sr/admin/*)
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/_next/') ||
+    /^\/([a-z]{2}\/)?admin(\/|$)/.test(url.pathname)
+  ) {
+    return;
+  }
 
   // Only handle same-origin requests
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first, fall back to cached shell
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() =>
-        caches.match('/sr').then((cached) => cached ?? caches.match('/'))
-      )
-    );
-    return;
-  }
+  // Never serve stale cached HTML across deployments on navigation
+  if (request.mode === 'navigate') return;
 
   // Static app-shell assets: cache-first
   if (APP_SHELL.includes(url.pathname)) {

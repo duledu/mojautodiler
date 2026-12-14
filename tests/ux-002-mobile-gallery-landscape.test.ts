@@ -14,7 +14,7 @@ describe('UX-002 Mobile Gallery Landscape Support', () => {
 
   test('Service Worker cache version is bumped to refresh cached manifest.json', () => {
     const swSrc = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-    assert.ok(swSrc.includes("CACHE_NAME = 'mad-app-shell-v3'"));
+    assert.ok(swSrc.includes("CACHE_NAME = 'mad-app-shell-v4'"));
   });
 
   test('Root viewport enables viewportFit cover for landscape safe-area insets', () => {
