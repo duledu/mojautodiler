@@ -1,23 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   AlertCircle,
   Archive,
-  CalendarClock,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Edit2,
   ExternalLink,
   Eye,
-  FilePenLine,
   FileText,
   FolderPlus,
+  Image as ImageIcon,
+  MoreHorizontal,
   Pencil,
   Plus,
   RotateCcw,
@@ -121,6 +120,27 @@ export default function AdminBlogListClient({
   const [editingTagName, setEditingTagName] = useState<string | null>(null);
   const [nextTagName, setNextTagName] = useState('');
   const [tagBusy, setTagBusy] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('[data-row-menu]')) {
+        setOpenMenuId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenuId(null);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenuId]);
 
   const distinctAuthors = Array.from(
     new Set(posts.map((p) => p.authorName.trim()).filter(Boolean)),
@@ -134,9 +154,11 @@ export default function AdminBlogListClient({
     archived: posts.filter((p) => getEditorialStatus(p) === 'archived').length,
   };
 
-  const recentlyEdited = [...posts]
-    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    .slice(0, 4);
+  const hasActiveFilters =
+    statusFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    authorFilter !== 'all' ||
+    search.trim().length > 0;
 
   const filtered = posts.filter((post) => {
     const edStatus = getEditorialStatus(post);
@@ -403,23 +425,135 @@ export default function AdminBlogListClient({
     }
   };
 
+  const renderCoverThumbnail = (
+    post: BlogPostAdminSummary,
+    variant: 'desktop' | 'mobile',
+  ) => {
+    const sizeClass = variant === 'desktop' ? 'h-10 w-16' : 'h-9 w-14';
+    const hasImage = Boolean(post.featuredImage && !failedImages[post.id]);
+    return (
+      <Link
+        href={`/${locale}/admin/blog/${post.id}/edit`}
+        tabIndex={-1}
+        aria-hidden="true"
+        data-testid={`row-thumb-${variant}-${post.id}`}
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)]/75 transition hover:border-[var(--accent-border)] ${sizeClass}`}
+      >
+        {hasImage && post.featuredImage ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={post.featuredImage}
+            alt=""
+            decoding="async"
+            onError={() =>
+              setFailedImages((prev) =>
+                prev[post.id] ? prev : { ...prev, [post.id]: true },
+              )
+            }
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <ImageIcon
+            size={variant === 'desktop' ? 16 : 15}
+            className="text-[var(--color-text-muted)]/60"
+          />
+        )}
+      </Link>
+    );
+  };
+
+  const renderRowOverflowMenu = (
+    post: BlogPostAdminSummary,
+    edStatus: BlogEditorialStatus,
+    openUpward: boolean,
+  ) => (
+    <div
+      role="menu"
+      className={`absolute right-0 z-30 w-48 rounded-2xl border border-[var(--color-border)] bg-white p-1.5 shadow-xl ${
+        openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+      }`}
+    >
+      {edStatus === 'published' && (
+        <Link
+          href={`/sr/blog/${post.slug}`}
+          target="_blank"
+          role="menuitem"
+          onClick={() => setOpenMenuId(null)}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--color-text-2)] hover:bg-[var(--color-surface-2)]"
+        >
+          <ExternalLink size={13} />
+          Otvori javni URL
+        </Link>
+      )}
+      {edStatus === 'draft' && (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setOpenMenuId(null);
+            setConfirmAction({ post, type: 'publish' });
+          }}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold text-green-700 hover:bg-green-50"
+        >
+          <CheckCircle2 size={13} />
+          Objavi odmah
+        </button>
+      )}
+      {(edStatus === 'published' || edStatus === 'scheduled') && (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setOpenMenuId(null);
+            setConfirmAction({ post, type: 'unpublish' });
+          }}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold text-amber-800 hover:bg-amber-50"
+        >
+          <RotateCcw size={13} />
+          Povuci objavu
+        </button>
+      )}
+      {edStatus !== 'archived' ? (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setOpenMenuId(null);
+            setConfirmAction({ post, type: 'archive' });
+          }}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-600 hover:bg-red-50"
+        >
+          <Archive size={13} />
+          Arhiviraj
+        </button>
+      ) : (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setOpenMenuId(null);
+            void updatePostStatus(post.id, 'draft');
+          }}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--color-text-2)] hover:bg-[var(--color-surface-2)]"
+        >
+          <RotateCcw size={13} />
+          Vrati u nacrte
+        </button>
+      )}
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-3 min-[390px]:p-4 lg:p-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent-dark)]">
-            Redakcija i objave
-          </p>
+    <div className="mx-auto max-w-7xl space-y-4 p-3 min-[390px]:p-4 lg:p-6">
+      {/* Compact Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1
-            className="mt-1 text-2xl font-extrabold text-[var(--color-text)] sm:text-3xl"
+            className="text-2xl font-extrabold text-[var(--color-text)] sm:text-[26px]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Auto magazin
           </h1>
-          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Uređivački dashboard za pisanje, zakazivanje i objavljivanje članaka (vremenska zona Europe/Belgrade)
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -429,14 +563,15 @@ export default function AdminBlogListClient({
             onClick={() =>
               setActiveToolPanel((cur) => (cur === 'categories' ? 'none' : 'categories'))
             }
-            className={`inline-flex min-h-10 items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold transition ${
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
               activeToolPanel === 'categories'
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-dark)]'
-                : 'border-[var(--color-border)] bg-white text-[var(--color-text-2)] hover:border-[var(--accent-border)]'
+                : 'border-[var(--color-border)] bg-white text-[var(--color-text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--color-text)]'
             }`}
           >
-            <FolderPlus size={14} />
-            Kategorije ({categories.length})
+            <FolderPlus size={13} />
+            <span>Kategorije</span>
+            <span className="text-[11px] opacity-75">({categories.length})</span>
           </button>
 
           <button
@@ -445,148 +580,27 @@ export default function AdminBlogListClient({
             onClick={() =>
               setActiveToolPanel((cur) => (cur === 'tags' ? 'none' : 'tags'))
             }
-            className={`inline-flex min-h-10 items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold transition ${
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
               activeToolPanel === 'tags'
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-dark)]'
-                : 'border-[var(--color-border)] bg-white text-[var(--color-text-2)] hover:border-[var(--accent-border)]'
+                : 'border-[var(--color-border)] bg-white text-[var(--color-text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--color-text)]'
             }`}
           >
-            <Tag size={14} />
-            Tagovi ({tags.length})
+            <Tag size={13} />
+            <span>Tagovi</span>
+            <span className="text-[11px] opacity-75">({tags.length})</span>
           </button>
 
           <Link
             href={`/${locale}/admin/blog/new`}
             data-testid="new-article-btn"
-            className="btn-gold inline-flex min-h-10 items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold shadow-sm"
+            className="btn-gold inline-flex min-h-9 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-xs"
           >
             <Plus size={15} />
             Novi članak
           </Link>
         </div>
       </div>
-
-      {/* Status Overview Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {(
-          [
-            {
-              key: 'draft' as const,
-              label: 'Nacrti',
-              count: counts.draft,
-              icon: FilePenLine,
-              accent: 'border-amber-200 bg-amber-50/70 text-amber-800',
-              activeBorder: 'ring-2 ring-amber-400',
-              desc: 'Članci u pripremi i nacrti',
-            },
-            {
-              key: 'scheduled' as const,
-              label: 'Zakazano',
-              count: counts.scheduled,
-              icon: CalendarClock,
-              accent: 'border-blue-200 bg-blue-50/70 text-blue-700',
-              activeBorder: 'ring-2 ring-blue-400',
-              desc: 'Čekaju termin objave (Europe/Belgrade)',
-            },
-            {
-              key: 'published' as const,
-              label: 'Objavljeno',
-              count: counts.published,
-              icon: CheckCircle2,
-              accent: 'border-emerald-200 bg-emerald-50/70 text-emerald-700',
-              activeBorder: 'ring-2 ring-emerald-400',
-              desc: 'Vidljivo na javnom Auto magazinu',
-            },
-          ] as const
-        ).map((card) => {
-          const isSelected = statusFilter === card.key;
-          return (
-            <button
-              key={card.key}
-              type="button"
-              data-testid={`status-card-${card.key}`}
-              onClick={() => {
-                setStatusFilter((prev) => (prev === card.key ? 'all' : card.key));
-                setPage(1);
-              }}
-              className={`flex items-center justify-between gap-3 rounded-3xl border bg-white p-4 text-left shadow-xs transition hover:border-[var(--accent-border)] ${
-                isSelected ? card.activeBorder : 'border-[var(--color-border)]'
-              }`}
-            >
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-                  {card.label}
-                </p>
-                <p className="mt-1 text-2xl font-black text-[var(--color-text)]">
-                  {card.count}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">
-                  {card.desc}
-                </p>
-              </div>
-              <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${card.accent}`}
-              >
-                <card.icon size={20} />
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Recently Edited Articles */}
-      {recentlyEdited.length > 0 && (
-        <section
-          data-testid="recently-edited-section"
-          className="rounded-3xl border border-[var(--color-border)] bg-white p-4 shadow-xs sm:p-5"
-        >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--color-text)]">
-              <Clock size={14} className="text-[var(--accent-dark)]" />
-              Nedavno uređivani članci
-            </h2>
-            <span className="text-[11px] text-[var(--color-text-muted)]">
-              Brzi nastavak rada
-            </span>
-          </div>
-
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {recentlyEdited.map((post) => {
-              const edStatus = getEditorialStatus(post);
-              const badge = EDITORIAL_STATUS_BADGE[edStatus];
-              return (
-                <Link
-                  key={post.id}
-                  href={`/${locale}/admin/blog/${post.id}/edit`}
-                  className="group flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)]/45 p-3.5 transition hover:border-[var(--accent-border)] hover:bg-white"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.cls}`}
-                      >
-                        {badge.label}
-                      </span>
-                      {post.hasWorkingDraft && (
-                        <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">
-                          Radna verzija
-                        </span>
-                      )}
-                    </div>
-                    <p className="line-clamp-2 text-xs font-bold leading-snug text-[var(--color-text)] group-hover:text-[var(--accent-dark)]">
-                      {post.title}
-                    </p>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-[var(--color-text-muted)]">
-                    <span className="truncate">{post.authorName}</span>
-                    <span className="shrink-0">{formatBelgradeDateTime(post.updatedAt)}</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {/* Feedback Banner */}
       {feedback && (
@@ -867,10 +881,59 @@ export default function AdminBlogListClient({
         </div>
       )}
 
-      {/* Filters & Search Bar */}
-      <div className="space-y-3 rounded-3xl border border-[var(--color-border)] bg-white p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
+      {/* Unified Editorial List Surface (Status Strip + Search/Filters + Articles + Pagination) */}
+      <section className="rounded-3xl border border-[var(--color-border)] bg-white shadow-xs">
+        {/* Status Strip */}
+        <div
+          role="tablist"
+          aria-label="Filter statusa članaka"
+          className="flex flex-wrap items-center gap-1.5 rounded-t-3xl border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/40 px-3 py-2.5 sm:px-4"
+        >
+          {(
+            [
+              { key: 'all', label: 'Svi', count: counts.all },
+              { key: 'draft', label: 'Nacrti', count: counts.draft },
+              { key: 'scheduled', label: 'Zakazano', count: counts.scheduled },
+              { key: 'published', label: 'Objavljeno', count: counts.published },
+              { key: 'archived', label: 'Arhivirano', count: counts.archived },
+            ] as const
+          ).map((tab) => {
+            const isActive = statusFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                data-testid={`status-filter-${tab.key}`}
+                onClick={() => {
+                  setStatusFilter(tab.key);
+                  setPage(1);
+                }}
+                className={`inline-flex min-h-8 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  isActive
+                    ? 'bg-[#11100E] text-white shadow-xs ring-1 ring-[#11100E]'
+                    : 'border border-transparent bg-transparent text-[var(--color-text-2)] hover:border-[var(--color-border)] hover:bg-white'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`inline-flex min-w-[20px] items-center justify-center rounded-md px-1.5 py-0.5 text-[11px] font-extrabold leading-none ${
+                    isActive
+                      ? 'bg-[var(--accent)] text-[#11100E]'
+                      : 'bg-[var(--color-surface-2)] text-[var(--color-text-muted)]'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search & Filters Row attached directly to List */}
+        <div className="flex flex-col gap-2.5 border-b border-[var(--color-border)] px-3 py-3 sm:px-4 lg:flex-row lg:items-center">
+          <div className="relative min-w-0 flex-1">
             <Search
               size={15}
               className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--color-text-muted)]"
@@ -884,7 +947,7 @@ export default function AdminBlogListClient({
                 setPage(1);
               }}
               placeholder="Pretraži po naslovu, slugu ili opisu..."
-              className="input-premium w-full rounded-2xl py-2.5 pr-3 pl-9 text-xs"
+              className="input-premium w-full rounded-xl py-2 pr-3 pl-9 text-xs"
             />
           </div>
 
@@ -896,7 +959,7 @@ export default function AdminBlogListClient({
                 setCategoryFilter(e.target.value);
                 setPage(1);
               }}
-              className="input-premium rounded-xl px-3 py-2 text-xs"
+              className="input-premium min-w-0 flex-1 rounded-xl px-3 py-2 text-xs sm:flex-none"
               aria-label="Filter po kategoriji"
             >
               <option value="all">Sve kategorije</option>
@@ -914,7 +977,7 @@ export default function AdminBlogListClient({
                 setAuthorFilter(e.target.value);
                 setPage(1);
               }}
-              className="input-premium rounded-xl px-3 py-2 text-xs"
+              className="input-premium min-w-0 flex-1 rounded-xl px-3 py-2 text-xs sm:flex-none"
               aria-label="Filter po autoru"
             >
               <option value="all">Svi autori</option>
@@ -924,309 +987,266 @@ export default function AdminBlogListClient({
                 </option>
               ))}
             </select>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--color-border)] pt-3">
-          {(
-            [
-              { key: 'all', label: `Svi (${counts.all})` },
-              { key: 'draft', label: `Nacrti (${counts.draft})` },
-              { key: 'scheduled', label: `Zakazano (${counts.scheduled})` },
-              { key: 'published', label: `Objavljeno (${counts.published})` },
-              { key: 'archived', label: `Arhivirano (${counts.archived})` },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              data-testid={`status-filter-${tab.key}`}
-              onClick={() => {
-                setStatusFilter(tab.key);
-                setPage(1);
-              }}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                statusFilter === tab.key
-                  ? 'bg-[#11100E] text-white'
-                  : 'border border-[var(--color-border)] bg-white text-[var(--color-text-2)] hover:bg-[var(--color-surface-2)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Mobile Cards */}
-      <div className="grid gap-3 md:hidden">
-        {paginated.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-[var(--color-border)] bg-white py-12 text-center">
-            <FileText size={26} className="text-[var(--color-text-muted)]" />
-            <p className="text-sm font-bold text-[var(--color-text)]">
-              Nema pronađenih blog članaka
-            </p>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Kreirajte novi članak ili promenite filtere pretrage.
-            </p>
-          </div>
-        ) : (
-          paginated.map((post) => {
-            const edStatus = getEditorialStatus(post);
-            const badge = EDITORIAL_STATUS_BADGE[edStatus];
-            const isBusy = busyId === post.id;
-            return (
-              <article
-                key={post.id}
-                className="space-y-3 rounded-3xl border border-[var(--color-border)] bg-white p-4 shadow-xs"
+            {hasActiveFilters && (
+              <button
+                type="button"
+                data-testid="blog-reset-filters-btn"
+                onClick={() => {
+                  setStatusFilter('all');
+                  setCategoryFilter('all');
+                  setAuthorFilter('all');
+                  setSearch('');
+                  setPage(1);
+                }}
+                className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text-muted)] transition hover:border-[var(--accent-border)] hover:text-[var(--color-text)]"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold leading-snug text-[var(--color-text)]">
-                      {post.title}
-                    </h3>
-                    <p className="mt-0.5 truncate text-[11px] text-[var(--color-text-muted)]">
-                      /sr/blog/{post.slug}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badge.cls}`}
-                  >
-                    {badge.label}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--color-text-muted)]">
-                  <span className="inline-flex items-center gap-1">
-                    <User size={11} />
-                    {post.authorName}
-                  </span>
-                  {post.category && <span>{post.category.name}</span>}
-                  {post.hasWorkingDraft && (
-                    <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">
-                      Radna verzija
-                    </span>
-                  )}
-                </div>
-
-                {edStatus === 'scheduled' && post.publishedAt && (
-                  <p className="text-[11px] font-semibold text-blue-700">
-                    Zakazano za: {formatBelgradeDateTime(post.publishedAt, { includeTimeZoneLabel: true })}
-                  </p>
-                )}
-
-                <div className="grid grid-cols-2 gap-2 border-t border-[var(--color-border)] pt-3">
-                  <Link
-                    href={`/${locale}/admin/blog/${post.id}/edit`}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-bold text-[var(--color-text)]"
-                  >
-                    <Edit2 size={13} />
-                    Uredi
-                  </Link>
-                  <Link
-                    href={`/${locale}/admin/blog/${post.id}/preview`}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-2)]"
-                  >
-                    <Eye size={13} />
-                    Pregled
-                  </Link>
-                  {edStatus === 'draft' && (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => setConfirmAction({ post, type: 'publish' })}
-                      className="col-span-2 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-green-200 bg-green-50 text-xs font-bold text-green-700"
-                    >
-                      <CheckCircle2 size={13} />
-                      Objavi odmah
-                    </button>
-                  )}
-                  {(edStatus === 'published' || edStatus === 'scheduled') && (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => setConfirmAction({ post, type: 'unpublish' })}
-                      className="col-span-2 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 text-xs font-bold text-amber-800"
-                    >
-                      <RotateCcw size={13} />
-                      Povuci objavu
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })
-        )}
-      </div>
-
-      {/* Desktop Article Table */}
-      <div className="hidden overflow-hidden rounded-3xl border border-[var(--color-border)] bg-white md:block">
-        {paginated.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-14 text-center">
-            <FileText size={28} className="text-[var(--color-text-muted)]" />
-            <p className="text-sm font-bold text-[var(--color-text)]">
-              Nema pronađenih blog članaka
-            </p>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Kreirajte novi članak ili promenite filtere pretrage.
-            </p>
+                <X size={12} />
+                Resetuj
+              </button>
+            )}
           </div>
-        ) : (
-          <div className="overflow-x-auto">
+        </div>
+
+        {/* Mobile Cards */}
+        <div className="divide-y divide-[var(--color-border)] md:hidden">
+          {paginated.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center">
+              <FileText size={26} className="text-[var(--color-text-muted)]" />
+              <p className="text-sm font-bold text-[var(--color-text)]">
+                Nema pronađenih blog članaka
+              </p>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                Kreirajte novi članak ili promenite filtere pretrage.
+              </p>
+            </div>
+          ) : (
+            paginated.map((post, idx) => {
+              const edStatus = getEditorialStatus(post);
+              const badge = EDITORIAL_STATUS_BADGE[edStatus];
+              const isBusy = busyId === post.id;
+              const isMenuOpen = openMenuId === `mobile-${post.id}`;
+              const openUpward = idx >= paginated.length - 2 && paginated.length > 2;
+              return (
+                <article
+                  key={post.id}
+                  data-testid="blog-mobile-card"
+                  className="space-y-2.5 p-4"
+                >
+                  <div className="flex items-center gap-3">
+                    {renderCoverThumbnail(post, 'mobile')}
+                    <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                      <Link
+                        href={`/${locale}/admin/blog/${post.id}/edit`}
+                        className="min-w-0 flex-1 break-words text-sm font-bold leading-snug text-[var(--color-text)] hover:text-[var(--accent-dark)]"
+                      >
+                        {post.title}
+                      </Link>
+                      <span
+                        className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${badge.cls}`}
+                      >
+                        {badge.label}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--color-text-muted)]">
+                    <span className="inline-flex items-center gap-1">
+                      <User size={11} />
+                      {post.authorName}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.category?.name ?? 'Bez kategorije'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatBelgradeDateTime(post.updatedAt)}</span>
+                    {post.hasWorkingDraft && (
+                      <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">
+                        Radna verzija
+                      </span>
+                    )}
+                  </div>
+
+                  {edStatus === 'scheduled' && post.publishedAt && (
+                    <p className="text-[11px] font-semibold text-blue-700">
+                      Zakazano za: {formatBelgradeDateTime(post.publishedAt, { includeTimeZoneLabel: true })}
+                    </p>
+                  )}
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <Link
+                      href={`/${locale}/admin/blog/${post.id}/edit`}
+                      data-testid={`mobile-row-edit-${post.id}`}
+                      className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#11100E] bg-[#11100E] px-3 py-1.5 text-xs font-bold text-white"
+                    >
+                      <Edit2 size={13} />
+                      Uredi
+                    </Link>
+                    <Link
+                      href={`/${locale}/admin/blog/${post.id}/preview`}
+                      data-testid={`mobile-row-preview-${post.id}`}
+                      className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-text-2)]"
+                    >
+                      <Eye size={13} />
+                      Pregled
+                    </Link>
+
+                    <div className="relative" data-row-menu>
+                      <button
+                        type="button"
+                        aria-label={`Dodatne akcije za ${post.title}`}
+                        aria-expanded={isMenuOpen}
+                        data-testid={`mobile-row-more-${post.id}`}
+                        disabled={isBusy}
+                        onClick={() =>
+                          setOpenMenuId((cur) =>
+                            cur === `mobile-${post.id}` ? null : `mobile-${post.id}`,
+                          )
+                        }
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text-2)] hover:border-[var(--accent-border)] disabled:opacity-50"
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+
+                      {isMenuOpen && renderRowOverflowMenu(post, edStatus, openUpward)}
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Article Table */}
+        <div className="hidden md:block">
+          {paginated.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-14 text-center">
+              <FileText size={28} className="text-[var(--color-text-muted)]" />
+              <p className="text-sm font-bold text-[var(--color-text)]">
+                Nema pronađenih blog članaka
+              </p>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                Kreirajte novi članak ili promenite filtere pretrage.
+              </p>
+            </div>
+          ) : (
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <th className="px-4 py-3.5">Članak</th>
-                  <th className="px-4 py-3.5">Kategorija & Autor</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5">Izmenjeno (BG)</th>
-                  <th className="px-4 py-3.5 text-right">Akcije</th>
+                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/35 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                  <th className="px-4 py-3">Članak</th>
+                  <th className="w-36 px-4 py-3">Status</th>
+                  <th className="w-56 px-4 py-3 text-right">Akcije</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
-                {paginated.map((post) => {
+                {paginated.map((post, idx) => {
                   const edStatus = getEditorialStatus(post);
                   const badge = EDITORIAL_STATUS_BADGE[edStatus];
                   const isBusy = busyId === post.id;
                   const trackingId = getBlogTrackingId(post);
+                  const isMenuOpen = openMenuId === `desktop-${post.id}`;
+                  const openUpward = idx >= paginated.length - 2 && paginated.length > 2;
 
                   return (
-                    <tr key={post.id} className="hover:bg-black/[0.015]">
-                      <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {trackingId && (
-                            <span
-                              className="inline-flex shrink-0 items-center rounded-md border border-stone-200 bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-stone-700"
-                              title={`Interni identifikator: ${trackingId}`}
-                            >
-                              {trackingId}
-                            </span>
-                          )}
-                          <Link
-                            href={`/${locale}/admin/blog/${post.id}/edit`}
-                            className="font-bold text-[var(--color-text)] hover:text-[var(--accent-dark)]"
-                          >
-                            {post.title}
-                          </Link>
-                          {post.hasWorkingDraft && (
-                            <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">
-                              Radna verzija
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]">
-                          <span>/sr/blog/{post.slug}</span>
-                          {post.noindex && (
-                            <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                              noindex
-                            </span>
-                          )}
-                          {Array.isArray(post.tags) && post.tags.length > 0 && (
-                            <span className="text-[11px] text-[var(--color-text-muted)]">
-                              • {post.tags.slice(0, 3).map((t) => `#${t}`).join(' ')}
-                            </span>
-                          )}
+                    <tr key={post.id} className="transition hover:bg-black/[0.015]">
+                      <td className="px-4 py-3.5 align-middle">
+                        <div className="flex items-center gap-3">
+                          {renderCoverThumbnail(post, 'desktop')}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                href={`/${locale}/admin/blog/${post.id}/edit`}
+                                className="min-w-0 break-words text-sm font-bold leading-snug text-[var(--color-text)] transition hover:text-[var(--accent-dark)]"
+                              >
+                                {post.title}
+                              </Link>
+                              {post.hasWorkingDraft && (
+                                <span className="shrink-0 rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">
+                                  Radna verzija
+                                </span>
+                              )}
+                              {post.noindex && (
+                                <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                  noindex
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--color-text-muted)]">
+                              <span>{post.authorName}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{post.category?.name ?? 'Bez kategorije'}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>Izmenjeno {formatBelgradeDateTime(post.updatedAt)}</span>
+                              {trackingId && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span
+                                    className="font-mono text-[11px] font-semibold text-stone-600"
+                                    title={`Interni identifikator: ${trackingId}`}
+                                  >
+                                    {trackingId}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-xs">
-                        <div className="font-semibold text-[var(--color-text-2)]">
-                          {post.category?.name ?? 'Bez kategorije'}
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">
-                          {post.authorName}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5">
+
+                      <td className="px-4 py-3.5 align-middle whitespace-nowrap">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.cls}`}
                         >
                           {badge.label}
                         </span>
                         {edStatus === 'scheduled' && post.publishedAt && (
-                          <div className="mt-1 text-[10px] font-semibold text-blue-700">
+                          <div className="mt-1 text-[11px] font-semibold text-blue-700">
                             {formatBelgradeDateTime(post.publishedAt)}
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[var(--color-text-muted)]">
-                        {formatBelgradeDateTime(post.updatedAt)}
-                      </td>
-                      <td className="px-4 py-3.5">
+
+                      <td className="px-4 py-3.5 align-middle whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
-                          {edStatus === 'published' && (
-                            <Link
-                              href={`/sr/blog/${post.slug}`}
-                              target="_blank"
-                              className="inline-flex items-center gap-1 rounded-xl border border-green-200 bg-green-50 px-2.5 py-1.5 text-xs font-bold text-green-700 transition hover:bg-green-100"
-                              title="Otvori javni članak u novoj kartici"
-                            >
-                              <ExternalLink size={13} />
-                              <span>Javni URL</span>
-                            </Link>
-                          )}
-
-                          <Link
-                            href={`/${locale}/admin/blog/${post.id}/preview`}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text-2)] transition hover:border-[var(--accent-border)] hover:text-[var(--accent-dark)]"
-                            title="Pregled članka"
-                          >
-                            <Eye size={13} />
-                            <span>Pregled</span>
-                          </Link>
-
                           <Link
                             href={`/${locale}/admin/blog/${post.id}/edit`}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text-2)] transition hover:border-[var(--accent-border)] hover:text-[var(--accent-dark)]"
+                            data-testid={`row-edit-${post.id}`}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--color-text)] transition hover:border-[var(--accent-border)] hover:text-[var(--accent-dark)]"
                             title="Uredi članak"
                           >
                             <Edit2 size={13} />
                             <span>Uredi</span>
                           </Link>
 
-                          {edStatus === 'draft' && (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => setConfirmAction({ post, type: 'publish' })}
-                              className="inline-flex items-center gap-1 rounded-xl border border-green-200 bg-green-50 px-2.5 py-1.5 text-xs font-bold text-green-700 transition hover:bg-green-100 disabled:opacity-50"
-                            >
-                              <CheckCircle2 size={13} />
-                              <span>Objavi</span>
-                            </button>
-                          )}
+                          <Link
+                            href={`/${locale}/admin/blog/${post.id}/preview`}
+                            data-testid={`row-preview-${post.id}`}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-text-2)] transition hover:border-[var(--accent-border)] hover:text-[var(--accent-dark)]"
+                            title="Pregled članka"
+                          >
+                            <Eye size={13} />
+                            <span>Pregled</span>
+                          </Link>
 
-                          {(edStatus === 'published' || edStatus === 'scheduled') && (
+                          <div className="relative" data-row-menu>
                             <button
                               type="button"
+                              aria-label={`Dodatne akcije za ${post.title}`}
+                              aria-expanded={isMenuOpen}
+                              data-testid={`row-more-${post.id}`}
                               disabled={isBusy}
-                              onClick={() => setConfirmAction({ post, type: 'unpublish' })}
-                              className="inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+                              onClick={() =>
+                                setOpenMenuId((cur) =>
+                                  cur === `desktop-${post.id}` ? null : `desktop-${post.id}`,
+                                )
+                              }
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text-muted)] transition hover:border-[var(--accent-border)] hover:text-[var(--color-text)] disabled:opacity-50"
+                              title="Još opcija"
                             >
-                              <RotateCcw size={13} />
-                              <span>Povuci</span>
+                              <MoreHorizontal size={15} />
                             </button>
-                          )}
 
-                          {edStatus !== 'archived' ? (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => setConfirmAction({ post, type: 'archive' })}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text-muted)] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                              title="Arhiviraj članak"
-                            >
-                              <Archive size={13} />
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => updatePostStatus(post.id, 'draft')}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text-2)] transition hover:bg-[var(--color-surface-2)]"
-                            >
-                              <RotateCcw size={13} />
-                              <span>U nacrt</span>
-                            </button>
-                          )}
+                            {isMenuOpen && renderRowOverflowMenu(post, edStatus, openUpward)}
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -1234,12 +1254,12 @@ export default function AdminBlogListClient({
                 })}
               </tbody>
             </table>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[var(--color-border)] px-4 py-3 text-xs text-[var(--color-text-muted)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] px-4 py-3 text-xs text-[var(--color-text-muted)]">
             <span>
               Strana {currentPage} od {totalPages} (ukupno {filtered.length})
             </span>
@@ -1265,7 +1285,7 @@ export default function AdminBlogListClient({
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Confirmation Modal for Publish / Unpublish / Archive */}
       {confirmAction && (
