@@ -15,12 +15,15 @@ interface Entry {
 const store = new Map<string, Entry>();
 
 // Periodically sweep expired entries to prevent unbounded growth
-setInterval(() => {
+const cleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [key, entry] of store) {
     if (now > entry.resetAt) store.delete(key);
   }
 }, WINDOW_MS);
+if (typeof cleanupTimer.unref === 'function') {
+  cleanupTimer.unref();
+}
 
 export interface RateLimitResult {
   allowed: boolean;

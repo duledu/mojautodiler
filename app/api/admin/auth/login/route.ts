@@ -47,7 +47,25 @@ function resolvePostLoginRedirect(options: {
   return `/${locale}/admin`;
 }
 
-export async function POST(request: NextRequest) {
+export interface LoginDbUser {
+  readonly id: string;
+  readonly email: string;
+  readonly name: string | null;
+  readonly role: string;
+  readonly passwordHash: string;
+  readonly mustChangePassword: boolean;
+}
+
+export interface AdminLoginDeps {
+  readonly findUserByEmail?: (email: string) => Promise<LoginDbUser | null>;
+}
+
+const AUTH_NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
+
+export async function handleAdminLoginPost(
+  request: NextRequest,
+  deps?: AdminLoginDeps,
+) {
   // ── Rate limiting ─────────────────────────────────────────────────────────
   const ip = getClientIp(request);
   const rateLimit = checkRateLimit(`login:${ip}`);
@@ -59,6 +77,7 @@ export async function POST(request: NextRequest) {
       {
         status: 429,
         headers: {
+          ...AUTH_NO_STORE_HEADERS,
           'Retry-After': String(retryAfterSec),
           'X-RateLimit-Limit': '5',
           'X-RateLimit-Remaining': '0',
@@ -85,11 +104,17 @@ export async function POST(request: NextRequest) {
     from = typeof body.from === 'string' ? body.from.trim() : undefined;
     if (body.locale === 'sr') locale = 'sr';
   } catch {
-    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Invalid request body' },
+      { status: 400, headers: AUTH_NO_STORE_HEADERS },
+    );
   }
 
   if (!email || !password) {
-    return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Invalid email or password' },
+      { status: 401, headers: AUTH_NO_STORE_HEADERS },
+    );
   }
 
   // ── 1. DB user lookup (supports BLOG_EDITOR and DB-backed ADMIN users) ────
@@ -101,19 +126,26 @@ export async function POST(request: NextRequest) {
     mustChangePassword: boolean;
   } | null = null;
 
-  if (process.env.DATABASE_URL) {
+  const findUserByEmail =
+    deps?.findUserByEmail ??
+    (process.env.DATABASE_URL
+      ? (targetEmail: string) =>
+          prisma.adminUser.findUnique({
+            where: { email: targetEmail },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              role: true,
+              passwordHash: true,
+              mustChangePassword: true,
+            },
+          })
+      : null);
+
+  if (findUserByEmail) {
     try {
-      const dbUser = await prisma.adminUser.findUnique({
-        where: { email },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          role: true,
-          passwordHash: true,
-          mustChangePassword: true,
-        },
-      });
+      const dbUser = await findUserByEmail(email);
       if (
         dbUser &&
         isSupportedPasswordHash(dbUser.passwordHash) &&
@@ -148,7 +180,10 @@ export async function POST(request: NextRequest) {
       console.error(
         '[AUTH] Login failed: ADMIN_EMAIL or ADMIN_PASSWORD env var is not set and DB login did not match.',
       );
-      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Invalid email or password' },
+        { status: 401, headers: AUTH_NO_STORE_HEADERS },
+      );
     }
 
     if (!validateCredentials(email, password)) {
@@ -156,7 +191,10 @@ export async function POST(request: NextRequest) {
         '[AUTH] Login failed: credentials did not match for email:',
         email.replace(/(?<=.).(?=.*@)/g, '*'),
       );
-      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Invalid email or password' },
+        { status: 401, headers: AUTH_NO_STORE_HEADERS },
+      );
     }
 
     authenticatedSession = {
@@ -180,12 +218,15 @@ export async function POST(request: NextRequest) {
     from,
   });
 
-  const response = NextResponse.json({
-    ok: true,
-    role: authenticatedSession.role,
-    mustChangePassword: authenticatedSession.mustChangePassword,
-    redirectTo,
-  });
+  const response = NextResponse.json(
+    {
+      ok: true,
+      role: authenticatedSession.role,
+      mustChangePassword: authenticatedSession.mustChangePassword,
+      redirectTo,
+    },
+    { headers: AUTH_NO_STORE_HEADERS },
+  );
 
   response.cookies.set(ADMIN_COOKIE, token, {
     httpOnly: true,
@@ -195,4 +236,8 @@ export async function POST(request: NextRequest) {
     path: '/',
   });
   return response;
+}
+
+export async function POST(request: NextRequest) {
+  return handleAdminLoginPost(request);
 }

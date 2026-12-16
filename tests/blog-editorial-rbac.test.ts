@@ -49,6 +49,8 @@ import {
   type BlogDatabaseClient,
 } from '../lib/db/blog';
 import { handleAdminBlogGet } from '../app/api/admin/blog/route';
+import { handleAdminLoginPost } from '../app/api/admin/auth/login/route';
+import { handleAdminChangePasswordPost } from '../app/api/admin/auth/change-password/route';
 import { handleAdminUploadPresignPost } from '../app/api/admin/upload/presign/route';
 import { GET as vehiclesGet } from '../app/api/admin/vehicles/route';
 import { GET as dealersGet } from '../app/api/admin/dealers/route';
@@ -671,5 +673,156 @@ describe('Editorial Rule: Zero Em Dashes in Editorial UI', () => {
       const content = await fs.readFile(path.join(process.cwd(), rel), 'utf8');
       assert.equal(content.includes('\u2014'), false, `Found em dash in ${rel}`);
     }
+  });
+});
+
+describe('BLOG_EDITOR First-Login & Password-Change Lifecycle Regression', () => {
+  test('logs in with initial password, updates password hash and mustChangePassword, rejects old password (401), and allows subsequent login with BLOG_EDITOR access', async () => {
+    const initialPw = 'InitialTempPass123!';
+    const permanentPw = 'PermanentEditorPass987!';
+
+    const userStore = new Map<
+      string,
+      {
+        id: string;
+        email: string;
+        name: string;
+        role: string;
+        passwordHash: string;
+        mustChangePassword: boolean;
+        passwordUpdatedAt: Date | null;
+      }
+    >();
+
+    const editorId = 'editor-lifecycle-1';
+    userStore.set('repro-lifecycle@test.local', {
+      id: editorId,
+      email: 'repro-lifecycle@test.local',
+      name: 'Urednik Auto magazina',
+      role: 'BLOG_EDITOR',
+      passwordHash: await hashPassword(initialPw),
+      mustChangePassword: true,
+      passwordUpdatedAt: null,
+    });
+
+    const findUserByEmail = async (email: string) =>
+      userStore.get(email.toLowerCase()) ?? null;
+    const findUserById = async (id: string) =>
+      Array.from(userStore.values()).find((u) => u.id === id) ?? null;
+    const updateUserById = async (
+      id: string,
+      data: { passwordHash: string; mustChangePassword: boolean; passwordUpdatedAt: Date },
+    ) => {
+      const existing = await findUserById(id);
+      assert.ok(existing, 'Expected user row to exist during update');
+      existing.passwordHash = data.passwordHash;
+      existing.mustChangePassword = data.mustChangePassword;
+      existing.passwordUpdatedAt = data.passwordUpdatedAt;
+    };
+
+    const makeAuthReq = (url: string, body: unknown, cookie?: string) => {
+      const headers = new Headers({
+        'content-type': 'application/json',
+        'x-forwarded-for': '198.51.100.77',
+      });
+      if (cookie) headers.set('cookie', cookie);
+      return new NextRequest(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+    };
+
+    // 1. Initial login with temporary password -> redirects to firstLogin password change
+    const login1Res = await handleAdminLoginPost(
+      makeAuthReq('http://localhost/api/admin/auth/login', {
+        email: 'repro-lifecycle@test.local',
+        password: initialPw,
+        locale: 'sr',
+      }),
+      { findUserByEmail },
+    );
+    assert.equal(login1Res.status, 200);
+    assert.equal(login1Res.headers.get('cache-control'), 'no-store');
+    const login1Data = await login1Res.json();
+    assert.equal(login1Data.role, 'BLOG_EDITOR');
+    assert.equal(login1Data.mustChangePassword, true);
+    assert.equal(login1Data.redirectTo, '/sr/admin/blog/account?firstLogin=1');
+
+    const firstCookieToken = login1Res.cookies.get(ADMIN_COOKIE)?.value;
+    assert.ok(firstCookieToken, 'Expected admin_token cookie on first login');
+    const firstCookieHeader = `${ADMIN_COOKIE}=${firstCookieToken}`;
+
+    // 2. Change password via API using session cookie from step 1
+    const changeRes = await handleAdminChangePasswordPost(
+      makeAuthReq(
+        'http://localhost/api/admin/auth/change-password',
+        { currentPassword: initialPw, newPassword: permanentPw },
+        firstCookieHeader,
+      ),
+      { hasDatabase: true, findUserById, updateUserById },
+    );
+    assert.equal(changeRes.status, 200);
+    assert.equal(changeRes.headers.get('cache-control'), 'no-store');
+    const changeData = await changeRes.json();
+    assert.equal(changeData.success, true);
+    assert.equal(changeData.mustChangePassword, false);
+    assert.equal(changeData.redirectTo, '/sr/admin/blog');
+
+    const updatedUser = await findUserById(editorId);
+    assert.ok(updatedUser);
+    assert.equal(updatedUser.mustChangePassword, false);
+    assert.ok(updatedUser.passwordUpdatedAt instanceof Date);
+    assert.equal(await verifyPassword(permanentPw, updatedUser.passwordHash), true);
+    assert.equal(await verifyPassword(initialPw, updatedUser.passwordHash), false);
+
+    // Session token issued on password change has mustChangePassword=false
+    const updatedToken = changeRes.cookies.get(ADMIN_COOKIE)?.value;
+    assert.ok(updatedToken);
+    const parsedUpdatedSession = await parseSessionToken(updatedToken);
+    assert.equal(parsedUpdatedSession?.role, 'BLOG_EDITOR');
+    assert.equal(parsedUpdatedSession?.mustChangePassword, false);
+
+    // 3. Subsequent login in a fresh session with old password -> 401
+    const oldPwRetryRes = await handleAdminLoginPost(
+      makeAuthReq('http://localhost/api/admin/auth/login', {
+        email: 'repro-lifecycle@test.local',
+        password: initialPw,
+        locale: 'sr',
+      }),
+      { findUserByEmail },
+    );
+    assert.equal(oldPwRetryRes.status, 401);
+
+    // 4. Subsequent login in a fresh session with new permanent password -> 200 directly to /sr/admin/blog
+    const newPwLoginRes = await handleAdminLoginPost(
+      makeAuthReq('http://localhost/api/admin/auth/login', {
+        email: 'repro-lifecycle@test.local',
+        password: permanentPw,
+        locale: 'sr',
+      }),
+      { findUserByEmail },
+    );
+    assert.equal(newPwLoginRes.status, 200);
+    const newPwLoginData = await newPwLoginRes.json();
+    assert.equal(newPwLoginData.role, 'BLOG_EDITOR');
+    assert.equal(newPwLoginData.mustChangePassword, false);
+    assert.equal(newPwLoginData.redirectTo, '/sr/admin/blog');
+
+    const freshCookieToken = newPwLoginRes.cookies.get(ADMIN_COOKIE)?.value;
+    assert.ok(freshCookieToken);
+    const freshCookieHeader = `${ADMIN_COOKIE}=${freshCookieToken}`;
+
+    // 5. Verify BLOG_EDITOR RBAC after re-login: blog allowed (not 401/403), dealers blocked (403)
+    const blogAccess = await requireAdminApiAccess(
+      makeRequest('http://localhost/api/admin/blog', { cookie: freshCookieHeader }),
+      'blog',
+    );
+    assert.equal(blogAccess.ok, true);
+
+    const dealersDeniedRes = await dealersGet(
+      makeRequest('http://localhost/api/admin/dealers', { cookie: freshCookieHeader }),
+    );
+    assert.equal(dealersDeniedRes.status, 403);
   });
 });
