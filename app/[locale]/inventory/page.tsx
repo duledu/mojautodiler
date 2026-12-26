@@ -8,7 +8,7 @@ import { getTranslations, isValidLocale } from '@/lib/i18n';
 import { getBreadcrumbLabels } from '@/lib/seo/silos';
 import { SITE_URL } from '@/lib/site-url';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> }

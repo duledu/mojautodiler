@@ -7,7 +7,9 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import LocaleChrome from '@/components/layout/LocaleChrome';
 
-export const dynamic = 'force-dynamic';
+export function generateStaticParams() {
+  return [{ locale: 'sr' }];
+}
 
 // Single-language Serbian platform (Albanian /sq version retired via permanent 308 redirects).
 export async function generateMetadata(): Promise<Metadata> {

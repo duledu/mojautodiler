@@ -23,7 +23,7 @@ import BlogShareButton from '@/components/blog/BlogShareButton';
 import VehicleCard from '@/components/vehicle/VehicleCard';
 import { getTranslations } from '@/lib/i18n';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 interface PageProps {
   readonly params: Promise<{ locale: string; slug: string }>;

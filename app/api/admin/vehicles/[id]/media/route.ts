@@ -9,9 +9,13 @@ import { syncVehicleMedia } from '@/lib/db/vehicles';
 
 async function revalidateVehicle(vehicleId: string) {
   const v = await prisma.vehicle.findUnique({ where: { id: vehicleId }, select: { slug: true } });
-  if (v?.slug) {
-    revalidatePath(`/sr/vehicle/${v.slug}`);
-  }
+  try {
+    revalidatePath('/sr');
+    revalidatePath('/sr/inventory');
+    if (v?.slug) {
+      revalidatePath(`/sr/vehicle/${v.slug}`);
+    }
+  } catch { /* unit test context */ }
 }
 
 async function tryDeleteR2(r2Key: string) {

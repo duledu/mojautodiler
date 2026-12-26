@@ -71,7 +71,9 @@ export async function handleAdminDealerPut(
 
     try {
       revalidatePath('/sitemap.xml');
+      revalidatePath('/sr');
       revalidatePath('/sr/inventory');
+      revalidatePath('/[locale]/vehicle/[slug]', 'page');
       revalidatePath('/sr/admin/dealers');
     } catch { /* unit test context */ }
 

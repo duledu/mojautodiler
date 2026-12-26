@@ -59,7 +59,6 @@ export default function CarVerticalHomepageSection({
             cta={copy.cta}
             ariaLabel={`${copy.cta} — ${copy.discountBadge}. ${copy.supportingText}`}
             testId="carvertical-homepage-cta"
-            priority
           />
         </Reveal>
       </div>

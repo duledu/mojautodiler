@@ -15,7 +15,7 @@ import {
 import { SITE_URL } from '@/lib/site-url';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 const SITE = SITE_URL;
 
@@ -108,7 +108,9 @@ export default async function VehiclePage(
   const [vehicle, dealer, resolvedSearchParams] = await Promise.all([
     getPublicVehicleBySlug(slug),
     getDealerSettings(),
-    searchParams ?? Promise.resolve({ qa_vin: undefined, qa_vin_mode: undefined }),
+    process.env.NODE_ENV === 'development' && searchParams
+      ? searchParams
+      : Promise.resolve({ qa_vin: undefined, qa_vin_mode: undefined }),
   ]);
 
   if (!vehicle) notFound();

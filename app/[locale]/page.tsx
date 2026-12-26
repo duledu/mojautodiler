@@ -17,6 +17,7 @@ import {
 import DealerJsonLd from '@/components/seo/DealerJsonLd';
 import HomepageQuickLinks from '@/components/seo/HomepageQuickLinks';
 import CarVerticalHomepageSection from '@/components/affiliate/CarVerticalHomepageSection';
+import AmbientSectionVideo from '@/components/ui/AmbientSectionVideo';
 import HeroParallaxImage from '@/components/ui/HeroParallaxImage';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 import Reveal from '@/components/ui/Reveal';
@@ -29,7 +30,7 @@ import { getTranslations, isValidLocale, Locale } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/site-url';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata(
   { params }: { readonly params: Promise<{ locale: string }> }
@@ -515,19 +516,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
         </section>
 
       <section className="relative isolate overflow-hidden bg-[#11100E] py-11 text-white min-[390px]:py-12 sm:py-24">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/test_11.jpg"
-          className="absolute inset-0 -z-20 h-full w-full object-cover opacity-90 saturate-[1.08] contrast-[1.04]"
-          aria-hidden="true"
-          tabIndex={-1}
-        >
-          <source src="/videos/mojautodiler-premium-bg.mp4" type="video/mp4" />
-        </video>
+        <AmbientSectionVideo />
         <div className="absolute inset-0 -z-10 bg-[#11100E]/24" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(17,16,14,0.90)_0%,rgba(17,16,14,0.58)_38%,rgba(17,16,14,0.18)_64%,rgba(17,16,14,0.46)_100%)]" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_18%_22%,rgba(201,168,76,0.28),transparent_27%),radial-gradient(circle_at_78%_22%,rgba(255,255,255,0.18),transparent_30%),linear-gradient(180deg,rgba(17,16,14,0.28)_0%,rgba(17,16,14,0.08)_42%,rgba(17,16,14,0.78)_100%)]" />
@@ -553,7 +542,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
 
           <div className="mt-5 grid gap-3 md:grid-cols-3 lg:mt-10 lg:gap-4">
             {copy.darkCards.map(([title, text, Icon], index) => (
-              <Reveal key={title} delay={180 + index * 120} className="group relative min-h-[10.75rem] overflow-hidden rounded-3xl border border-white/18 bg-[#12110F]/42 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.30)] backdrop-blur-xl transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:inset-0 before:bg-[linear-gradient(150deg,rgba(255,255,255,0.18),transparent_42%,rgba(201,168,76,0.12))] before:opacity-75 before:transition-opacity before:duration-1000 before:ease-[cubic-bezier(0.22,1,0.36,1)] min-[390px]:min-h-[11.5rem] sm:min-h-[14rem] sm:p-6 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:border-white/22 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#13110F]/45 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_25px_82px_rgba(0,0,0,0.32)] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-82">
+              <Reveal key={title} delay={180 + index * 120} className="group relative min-h-[10.75rem] overflow-hidden rounded-3xl border border-white/18 bg-[#12110F]/75 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.30)] transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:inset-0 before:bg-[linear-gradient(150deg,rgba(255,255,255,0.18),transparent_42%,rgba(201,168,76,0.12))] before:opacity-75 before:transition-opacity before:duration-1000 before:ease-[cubic-bezier(0.22,1,0.36,1)] min-[390px]:min-h-[11.5rem] sm:min-h-[14rem] sm:p-6 md:bg-[#12110F]/42 md:backdrop-blur-xl motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:border-white/22 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#13110F]/45 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_25px_82px_rgba(0,0,0,0.32)] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-82">
                 <div className="relative flex h-full flex-col">
                   <div className="mb-5 flex items-start justify-between gap-4 sm:mb-8">
                     <span className="text-3xl font-black leading-none text-white/18 transition-colors duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-5xl motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[var(--accent)]/32">
@@ -572,7 +561,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
             ))}
           </div>
 
-          <div className="mt-5 grid gap-2 rounded-3xl border border-white/14 bg-white/[0.08] p-3 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl min-[390px]:p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-2 rounded-3xl border border-white/14 bg-white/[0.08] p-3 shadow-[0_18px_60px_rgba(0,0,0,0.22)] min-[390px]:p-4 sm:grid-cols-2 md:backdrop-blur-xl lg:grid-cols-4">
             {copy.darkTrustStrip.map((item, index) => (
               <Reveal key={item} delay={520 + index * 70} className="flex items-center gap-2 rounded-2xl px-2 py-2 text-sm font-bold text-white/82">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--accent-border)] bg-[var(--accent)]/14 text-[var(--accent)]">

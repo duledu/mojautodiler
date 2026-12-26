@@ -54,14 +54,14 @@ function GoogleAnalyticsScript() {
       {/* Load the gtag.js library asynchronously — non-blocking */}
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
 
       {/* Inline init: set up dataLayer, configure the measurement ID, and fire
           the initial pageview. Runs after hydration, same as MetaPixel init. */}
       <Script
         id="google-analytics-init"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `
             window.dataLayer = window.dataLayer || [];

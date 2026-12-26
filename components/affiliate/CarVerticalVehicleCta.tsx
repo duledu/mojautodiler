@@ -76,8 +76,7 @@ export default function CarVerticalVehicleCta({
                 alt="carVertical — Pravo stanje automobila bez skrivenih mana. Proverite odmah."
                 width={1008}
                 height={840}
-                priority
-                unoptimized
+                loading="lazy"
                 sizes="(min-width: 1280px) 360px, (min-width: 1024px) 300px, (min-width: 768px) 320px, 100vw"
                 className="block aspect-[336/280] h-auto max-h-[220px] w-full max-w-[320px] object-contain transition-transform duration-300 group-hover:scale-[1.02]"
               />

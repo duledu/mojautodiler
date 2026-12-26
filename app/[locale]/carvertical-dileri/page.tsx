@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CheckCircle2, FileCheck2, Share2, ShieldCheck } from 'lucide-react';
-import { isValidLocale, type Locale } from '@/lib/i18n';
+import { isValidLocale } from '@/lib/i18n';
 import {
   CARVERTICAL_AFFILIATE_REL,
   CARVERTICAL_AFFILIATE_TARGET,
@@ -11,7 +11,7 @@ import {
   getCarVerticalDealersUrl,
 } from '@/lib/affiliate/carvertical';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export async function generateMetadata(
   { params }: { readonly params: Promise<{ locale: string }> }

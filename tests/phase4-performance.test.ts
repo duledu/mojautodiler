@@ -64,9 +64,48 @@ describe('Phase 4 Option 3 — Typography Preservation, Lazy Maps & Untouched Re
     assert.ok(css.includes("--font-body: 'DM Sans', sans-serif;"));
   });
 
-  test('preserves original stable force-dynamic rendering in [locale]/layout.tsx (no ISR risk)', () => {
+  test('enables ISR on public routes while keeping admin layout force-dynamic and pinned to fra1', () => {
+    const vercelConfig = JSON.parse(
+      readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'),
+    ) as { regions?: string[] };
+    assert.deepEqual(vercelConfig.regions, ['fra1']);
+
     const localeLayout = readFileSync(new URL('../app/[locale]/layout.tsx', import.meta.url), 'utf8');
-    assert.ok(localeLayout.includes("export const dynamic = 'force-dynamic'"));
+    assert.equal(localeLayout.includes("export const dynamic = 'force-dynamic'"), false);
+    assert.ok(localeLayout.includes('generateStaticParams'));
+
+    const adminLayout = readFileSync(new URL('../app/[locale]/admin/layout.tsx', import.meta.url), 'utf8');
+    assert.ok(adminLayout.includes("export const dynamic = 'force-dynamic'"));
+
+    for (const rel of [
+      '../app/[locale]/page.tsx',
+      '../app/[locale]/inventory/page.tsx',
+      '../app/[locale]/vehicle/[slug]/page.tsx',
+      '../app/[locale]/blog/[slug]/page.tsx',
+    ]) {
+      const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
+      assert.equal(src.includes("export const dynamic = 'force-dynamic'"), false, `${rel} must use ISR`);
+      assert.ok(/export const revalidate = \d+;/.test(src), `${rel} must export revalidate`);
+    }
+  });
+
+  test('optimizes mobile payload: CarVertical banner, favicon size, and desktop-only AmbientSectionVideo', async () => {
+    const { statSync } = await import('node:fs');
+    const ctaSrc = readFileSync(
+      new URL('../components/affiliate/CarVerticalVehicleCta.tsx', import.meta.url),
+      'utf8',
+    );
+    assert.equal(ctaSrc.includes('unoptimized'), false);
+
+    const iconStats = statSync(new URL('../app/icon.png', import.meta.url));
+    assert.ok(iconStats.size < 30 * 1024, `app/icon.png should be < 30KB, got ${iconStats.size}`);
+
+    const videoSrc = readFileSync(
+      new URL('../components/ui/AmbientSectionVideo.tsx', import.meta.url),
+      'utf8',
+    );
+    assert.ok(videoSrc.includes('(min-width: 768px)'));
+    assert.ok(videoSrc.includes('IntersectionObserver'));
   });
 
   test('VehicleDetailClient uses LazyGoogleMap for deferred map loading', () => {

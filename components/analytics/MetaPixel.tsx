@@ -43,7 +43,7 @@ function MetaPixelScript() {
       {/* Main pixel script — loads after hydration, non-blocking */}
       <Script
         id="meta-pixel-init"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{ __html: initScript }}
       />
 
