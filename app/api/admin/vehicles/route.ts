@@ -10,6 +10,7 @@ import {
   type VideoSyncInput,
 } from '@/lib/db/vehicles';
 import { slugify } from '@/lib/utils';
+import { normalizePreviousPrice } from '@/lib/vehicle-pricing';
 
 /** Normalises the admin form's `videos` payload into VideoSyncInput[]; drops malformed entries. */
 function parseVideosPayload(raw: unknown): VideoSyncInput[] {
@@ -87,6 +88,7 @@ export async function POST(request: NextRequest) {
       year:           Number(body.year),
       mileage:        Number(body.mileage),
       price:          Number(body.price),
+      previousPrice:  normalizePreviousPrice(body.previousPrice),
       currency:       body.currency || 'EUR',
       vatMode:        body.vatMode || 'NONE',
       fuelType:       body.fuelType,

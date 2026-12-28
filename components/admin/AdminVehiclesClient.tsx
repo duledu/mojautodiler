@@ -6,9 +6,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Plus, Search, Filter, Edit2, Trash2, EyeOff, Eye,
-  CheckCircle, Car, ChevronDown, MoreVertical, ArrowUpDown, Star, StarOff, LayoutGrid, ListOrdered,
+  CheckCircle, Car, ChevronDown, MoreVertical, ArrowUpDown, Star, StarOff, LayoutGrid, ListOrdered, TrendingDown,
 } from 'lucide-react';
 import HomepageOrderPanel from './HomepageOrderPanel';
+import { formatPrice } from '@/lib/utils';
+import { hasPriceChange, normalizePreviousPrice } from '@/lib/vehicle-pricing';
 
 interface Props {
   readonly vehicles: Vehicle[];
@@ -123,6 +125,54 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
   // Viewport-relative anchor for the fixed-position dropdown (avoids overflow-hidden clipping)
   const [menuAnchor, setMenuAnchor] = useState<{ top: number; right: number } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [priceModalVehicle, setPriceModalVehicle] = useState<Vehicle | null>(null);
+  const [modalOldPrice, setModalOldPrice] = useState<string>('');
+  const [modalNewPrice, setModalNewPrice] = useState<string>('');
+  const [savingPrice, setSavingPrice] = useState<boolean>(false);
+
+  const openPriceModal = (vehicle: Vehicle) => {
+    setPriceModalVehicle(vehicle);
+    setModalOldPrice(
+      normalizePreviousPrice(vehicle.previousPrice)
+        ? String(vehicle.previousPrice)
+        : String(vehicle.price),
+    );
+    setModalNewPrice(String(vehicle.price));
+    closeMenu();
+  };
+
+  const savePriceChange = async (clearOldPrice: boolean) => {
+    if (!priceModalVehicle) return;
+    const nextPrice = Number(modalNewPrice);
+    if (!Number.isFinite(nextPrice) || nextPrice <= 0) return;
+    const nextPreviousPrice = clearOldPrice ? null : normalizePreviousPrice(modalOldPrice);
+
+    setSavingPrice(true);
+    try {
+      const res = await fetch(`/api/admin/vehicles/${priceModalVehicle.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          price: nextPrice,
+          previousPrice: nextPreviousPrice,
+        }),
+      });
+      if (res.ok) {
+        setVehicles((prev) =>
+          prev.map((v) =>
+            v.id === priceModalVehicle.id
+              ? { ...v, price: nextPrice, previousPrice: nextPreviousPrice }
+              : v,
+          ),
+        );
+        setPriceModalVehicle(null);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingPrice(false);
+    }
+  };
 
   const closeMenu = () => {
     setOpenMenu(null);
@@ -370,9 +420,20 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
                       {statusConfig[v.status]?.label ?? v.status}
                     </span>
                   </div>
-                  <p className="mt-3 text-sm font-black text-(--color-gold-dark)">
-                    {v.price.toLocaleString('sr-RS')} {v.currency}
-                  </p>
+                  {hasPriceChange(v) ? (
+                    <div className="mt-3" data-testid="admin-vehicle-reduced-price">
+                      <p className="text-xs font-semibold text-(--color-text-muted) line-through">
+                        {formatPrice(v.previousPrice as number, v.currency)}
+                      </p>
+                      <p className="text-sm font-black text-red-600">
+                        {formatPrice(v.price, v.currency)}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm font-black text-(--color-gold-dark)">
+                      {v.price.toLocaleString('sr-RS')} {v.currency}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -430,6 +491,14 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
                 >
                   <Trash2 size={13} />
                   Obrisi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openPriceModal(v)}
+                  className="touch-target col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50/70 text-[11px] font-bold text-red-700 min-[390px]:text-xs"
+                >
+                  <TrendingDown size={13} />
+                  Promeni cenu
                 </button>
                 {/* Showcase spans the full 2-col width as a 5th action */}
                 {v.showcase ? (
@@ -533,9 +602,20 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
                     </div>
 
                     {/* Price */}
-                    <p className="text-sm font-bold text-(--color-gold-dark)">
-                      {v.price.toLocaleString('sr-RS')} {v.currency}
-                    </p>
+                    {hasPriceChange(v) ? (
+                      <div data-testid="admin-vehicle-reduced-price">
+                        <p className="text-xs font-semibold leading-tight text-(--color-text-muted) line-through">
+                          {formatPrice(v.previousPrice as number, v.currency)}
+                        </p>
+                        <p className="text-sm font-black leading-tight text-red-600">
+                          {formatPrice(v.price, v.currency)}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-sm font-bold text-(--color-gold-dark)">
+                        {v.price.toLocaleString('sr-RS')} {v.currency}
+                      </p>
+                    )}
 
                     {/* Year */}
                     <p className="text-sm text-(--color-text-2)">{v.year}</p>
@@ -570,6 +650,14 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
                           className="fixed z-50 m-0 list-none w-52 rounded-2xl border border-(--color-border) bg-white p-0 py-1 shadow-[0_8px_30px_rgba(0,0,0,0.12)]"
                         >
                           {/* Status actions */}
+                          <button
+                            type="button"
+                            onClick={() => openPriceModal(v)}
+                            className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-red-700 hover:bg-red-50 transition-colors"
+                          >
+                            <TrendingDown size={13} className="text-red-600" />
+                            Promeni cenu
+                          </button>
                           {v.status !== 'sold' && (
                             <button
                               type="button"
@@ -658,6 +746,105 @@ export default function AdminVehiclesClient({ vehicles: initialVehicles }: Props
           aria-hidden="true"
           onClick={closeMenu}
         />
+      )}
+
+      {/* Price change modal */}
+      {priceModalVehicle && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white border border-(--color-border) rounded-3xl p-6 max-w-md w-full shadow-[0_20px_60px_rgba(0,0,0,0.15)]">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+                <TrendingDown size={18} className="text-red-600" />
+              </div>
+              <div className="min-w-0">
+                <h3
+                  className="text-base font-black text-(--color-text)"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  Promeni cenu
+                </h3>
+                <p className="text-xs text-(--color-text-muted) truncate">{priceModalVehicle.title}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-(--color-text-2) mb-1.5">
+                  Stara cena ({priceModalVehicle.currency})
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={modalOldPrice}
+                  onChange={(e) => setModalOldPrice(e.target.value)}
+                  className="w-full rounded-xl border border-(--color-border) bg-white px-3 py-2.5 text-sm text-(--color-text) focus:border-(--accent) focus:outline-none"
+                  placeholder="7900"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-(--color-text-2) mb-1.5">
+                  Nova cena ({priceModalVehicle.currency})
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={modalNewPrice}
+                  onChange={(e) => setModalNewPrice(e.target.value)}
+                  className="w-full rounded-xl border border-(--color-border) bg-white px-3 py-2.5 text-sm text-(--color-text) focus:border-(--accent) focus:outline-none"
+                  placeholder="7500"
+                />
+              </div>
+            </div>
+
+            {hasPriceChange({
+              price: Number(modalNewPrice),
+              previousPrice: normalizePreviousPrice(modalOldPrice),
+            }) && (
+              <div className="mt-4 rounded-2xl border border-(--color-border) bg-(--color-surface-2) px-4 py-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-(--color-text-muted)">
+                  Pregled prikaza
+                </p>
+                <div className="mt-1">
+                  <div className="text-xs font-semibold leading-tight text-(--color-text) line-through opacity-75">
+                    {formatPrice(Number(modalOldPrice), priceModalVehicle.currency)}
+                  </div>
+                  <div className="text-lg font-black leading-tight text-red-600">
+                    {formatPrice(Number(modalNewPrice), priceModalVehicle.currency)}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2 mt-6">
+              <button
+                type="button"
+                onClick={() => setPriceModalVehicle(null)}
+                disabled={savingPrice}
+                className="btn-outline flex-1 px-4 py-2.5 rounded-xl text-sm font-medium"
+              >
+                Otkaži
+              </button>
+              {hasPriceChange(priceModalVehicle) && (
+                <button
+                  type="button"
+                  onClick={() => savePriceChange(true)}
+                  disabled={savingPrice}
+                  className="px-4 py-2.5 rounded-xl border border-(--color-border) bg-(--color-surface-2) text-(--color-text-2) text-sm font-semibold hover:bg-gray-100 transition-colors"
+                >
+                  Ukloni staru cenu
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => savePriceChange(false)}
+                disabled={savingPrice || !Number(modalNewPrice)}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition-colors disabled:opacity-50"
+              >
+                {savingPrice ? 'Snima se…' : 'Sačuvaj cenu'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Delete confirm modal */}

@@ -3,6 +3,7 @@ import { ArrowRight, Building2, Calendar, Camera, Fuel, Gauge, MapPin, Settings2
 import { Vehicle } from '@/types/vehicle';
 import { Locale, TranslationKeys } from '@/lib/i18n';
 import { formatMileage, formatPrice, formatVatMode } from '@/lib/utils';
+import { hasPriceChange } from '@/lib/vehicle-pricing';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 import PremiumVehiclePlaceholder from '@/components/vehicle/PremiumVehiclePlaceholder';
 import { getVehicleTrustBadges, TrustBadges } from '@/components/vehicle/TrustBadges';
@@ -72,13 +73,34 @@ export default function HeroVehicleCard({
 
           {/* Price overlay */}
           <div className="absolute bottom-3 left-3 min-[390px]:left-4 sm:bottom-4 sm:left-5">
-            <div
-                className="text-lg font-black leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] min-[390px]:text-xl sm:text-3xl"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {formatPrice(vehicle.price, vehicle.currency)}
-            </div>
-            {vatText && <p className="mt-0.5 text-xs font-medium text-white/75">{vatText}</p>}
+            {hasPriceChange(vehicle) ? (
+              <div className="rounded-xl bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur-sm sm:rounded-2xl sm:px-3.5 sm:py-2">
+                <div
+                  data-testid="vehicle-previous-price"
+                  className="text-xs font-semibold leading-tight text-neutral-700 line-through sm:text-sm"
+                >
+                  {formatPrice(vehicle.previousPrice as number, vehicle.currency)}
+                </div>
+                <div
+                  data-testid="vehicle-new-price"
+                  className="text-lg font-black leading-tight text-red-600 min-[390px]:text-xl sm:text-3xl"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {formatPrice(vehicle.price, vehicle.currency)}
+                </div>
+                {vatText && <p className="mt-0.5 text-xs font-medium text-neutral-600">{vatText}</p>}
+              </div>
+            ) : (
+              <>
+                <div
+                  className="text-lg font-black leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] min-[390px]:text-xl sm:text-3xl"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {formatPrice(vehicle.price, vehicle.currency)}
+                </div>
+                {vatText && <p className="mt-0.5 text-xs font-medium text-white/75">{vatText}</p>}
+              </>
+            )}
           </div>
         </div>
 

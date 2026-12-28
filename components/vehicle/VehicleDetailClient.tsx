@@ -15,6 +15,7 @@ import {
 import { Vehicle } from '@/types/vehicle';
 import { Locale, TranslationKeys } from '@/lib/i18n';
 import { formatPrice, formatMileage, cn, formatVatMode } from '@/lib/utils';
+import { hasPriceChange } from '@/lib/vehicle-pricing';
 import type { DealerInfo } from '@/lib/db/mappers';
 import { resolveVehicleContact } from '@/lib/vehicle-contact';
 import OptimizedImage from '@/components/ui/OptimizedImage';
@@ -391,8 +392,20 @@ export default function VehicleDetailClient({
               {/* Mobile inline price — visible only on smaller screens */}
               <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-(--color-border) bg-white p-3.5 shadow-sm min-[390px]:p-4 lg:hidden">
                 <div className="min-w-0">
+                  {hasPriceChange(vehicle) && (
+                    <div
+                      data-testid="vehicle-previous-price"
+                      className="truncate text-xs font-semibold leading-tight text-(--color-text) opacity-75 line-through min-[390px]:text-sm"
+                    >
+                      {formatPrice(vehicle.previousPrice as number, vehicle.currency)}
+                    </div>
+                  )}
                   <div
-                    className="truncate text-lg font-black leading-tight text-(--color-gold-dark) min-[390px]:text-2xl"
+                    data-testid={hasPriceChange(vehicle) ? 'vehicle-new-price' : undefined}
+                    className={cn(
+                      'truncate text-lg font-black leading-tight min-[390px]:text-2xl',
+                      hasPriceChange(vehicle) ? 'text-red-600' : 'text-(--color-gold-dark)'
+                    )}
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
                     {formatPrice(vehicle.price, vehicle.currency)}
@@ -1123,8 +1136,20 @@ export default function VehicleDetailClient({
                   <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
                     {vehicleDetailCopy.priceLabel}
                   </p>
+                  {hasPriceChange(vehicle) && (
+                    <div
+                      data-testid="vehicle-previous-price"
+                      className="mb-1 text-base font-bold leading-tight text-[var(--color-text)] opacity-70 line-through min-[390px]:text-lg"
+                    >
+                      {formatPrice(vehicle.previousPrice as number, vehicle.currency)}
+                    </div>
+                  )}
                   <div
-                    className="text-[2rem] font-black leading-none text-[var(--color-text)] min-[390px]:text-[2.35rem]"
+                    data-testid={hasPriceChange(vehicle) ? 'vehicle-new-price' : undefined}
+                    className={cn(
+                      'text-[2rem] font-black leading-none min-[390px]:text-[2.35rem]',
+                      hasPriceChange(vehicle) ? 'text-red-600' : 'text-[var(--color-text)]'
+                    )}
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
                     {formatPrice(vehicle.price, vehicle.currency)}
@@ -1401,12 +1426,26 @@ export default function VehicleDetailClient({
         <div className="flex items-center gap-1.5 px-2.5 py-2.5 min-[360px]:gap-2 min-[390px]:px-4 min-[390px]:py-3">
           {/* Price + visible phone number — trust signal for Instagram/Facebook visitors */}
           <div className="min-w-0 flex-1">
-            <div
-              className="truncate text-sm font-black leading-tight text-(--color-gold-dark) min-[390px]:text-base"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {formatPrice(vehicle.price, vehicle.currency)}
-            </div>
+            {hasPriceChange(vehicle) ? (
+              <div className="flex items-baseline gap-1.5 truncate">
+                <span className="text-[11px] font-semibold leading-tight text-(--color-text) opacity-70 line-through">
+                  {formatPrice(vehicle.previousPrice as number, vehicle.currency)}
+                </span>
+                <span
+                  className="text-sm font-black leading-tight text-red-600 min-[390px]:text-base"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {formatPrice(vehicle.price, vehicle.currency)}
+                </span>
+              </div>
+            ) : (
+              <div
+                className="truncate text-sm font-black leading-tight text-(--color-gold-dark) min-[390px]:text-base"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {formatPrice(vehicle.price, vehicle.currency)}
+              </div>
+            )}
             {contact.phone ? (
               <a
                 href={`tel:${contact.phone}`}

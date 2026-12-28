@@ -57,6 +57,7 @@ export interface Vehicle {
   year: number;
   mileage: number;
   price: number;
+  previousPrice?: number | null; // Optional crossed-out old price shown above the new red price
   currency: Currency;
   vatMode: VatMode;
   fuelType: FuelType;

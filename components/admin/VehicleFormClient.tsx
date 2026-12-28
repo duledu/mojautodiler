@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   AlertCircle, ArrowLeft, CheckCircle, Film, Image as ImageIcon,
-  Info, LayoutGrid, Plus, Save, Settings2, Share2, Shield, Sparkles, Star, Tag, Upload, Video, X,
+  Info, LayoutGrid, Plus, Save, Settings2, Share2, Shield, Sparkles, Star, Tag, TrendingDown, Upload, Video, X,
 } from 'lucide-react';
 import { Dealer, Vehicle, FuelType, TransmissionType, DrivetrainType, BodyType, VehicleStatus, VehicleCondition, Currency, VatMode } from '@/types/vehicle';
 import EquipmentPicker from '@/components/admin/EquipmentPicker';
@@ -21,6 +21,8 @@ import SortableImageGrid from '@/components/admin/SortableImageGrid';
 import VideoUploadList from '@/components/admin/VideoUploadList';
 import type { ImageSlot, VideoSlot } from '@/components/admin/media-types';
 import { stripInternalVehicleTags } from '@/lib/homepage-order';
+import { formatPrice } from '@/lib/utils';
+import { hasPriceChange, normalizePreviousPrice } from '@/lib/vehicle-pricing';
 
 // Mirrors lib/r2.ts MAX_VIDEO_TOTAL_BYTES — kept local so this client component
 // never imports lib/r2 (which pulls in server-only AWS SDK packages).
@@ -166,6 +168,7 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
     year: new Date().getFullYear(),
     mileage: 0,
     price: 0,
+    previousPrice: null,
     currency: 'EUR',
     vatMode: 'NONE',
     fuelType: 'benzin',
@@ -203,6 +206,9 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
     tags: stripInternalVehicleTags(vehicle?.tags),
     carVerticalVinMode: vehicle?.carVerticalVinMode ?? 'NO_VIN',
   });
+  const [priceChangeEnabled, setPriceChangeEnabled] = useState<boolean>(
+    Boolean(normalizePreviousPrice(vehicle?.previousPrice)),
+  );
   const selectedDealer = dealers.find((dealer) => dealer.id === form.dealerId) ?? vehicle?.dealer;
 
   const set = (key: keyof FormData) => (val: unknown) => setForm(f => ({ ...f, [key]: val }));
@@ -291,6 +297,7 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
       void _dealer;
       const payload = {
         ...formPayload,
+        previousPrice: priceChangeEnabled ? normalizePreviousPrice(form.previousPrice) : null,
         images: imageUrls,
         imageKeys,          // consumed by the API to upsert VehicleMedia records
         videos,             // uploaded MP4s — consumed by the API to sync VehicleMedia (type='video')
@@ -920,6 +927,117 @@ export default function VehicleFormClient({ mode, vehicle, dealers = [] }: Props
                 />
               </span>
             </button>
+
+            {/* PROMENI CENU toggle — shows crossed-out old price and new price in red */}
+            <div
+              className={`rounded-2xl transition-colors ${
+                priceChangeEnabled
+                  ? 'border border-red-200 bg-red-50/70'
+                  : 'border border-(--color-border) bg-(--color-surface-2) hover:border-red-200'
+              }`}
+            >
+              <button
+                type="button"
+                role="switch"
+                data-testid="toggle-price-change"
+                aria-checked={priceChangeEnabled}
+                onClick={() => {
+                  if (priceChangeEnabled) {
+                    setPriceChangeEnabled(false);
+                    setForm((f) => ({ ...f, previousPrice: null }));
+                  } else {
+                    setPriceChangeEnabled(true);
+                    setForm((f) => ({
+                      ...f,
+                      previousPrice:
+                        normalizePreviousPrice(f.previousPrice) ??
+                        ((f.price ?? 0) > 0 ? (f.price ?? null) : null),
+                    }));
+                  }
+                }}
+                className="flex w-full items-center justify-between gap-4 p-4 text-left"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <TrendingDown
+                      className={`h-4 w-4 ${priceChangeEnabled ? 'text-red-600' : 'text-(--color-text-muted)'}`}
+                    />
+                    <span className={`text-sm font-black ${priceChangeEnabled ? 'text-red-700' : 'text-(--color-text)'}`}>
+                      Promeni cenu
+                    </span>
+                  </div>
+                  <p className="mt-0.5 pl-6 text-xs text-(--color-text-muted)">
+                    Prikazuje precrtanu staru cenu i novu cenu crvenom bojom na karticama i stranici vozila.
+                  </p>
+                </div>
+                <span
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                    priceChangeEnabled ? 'bg-red-600' : 'bg-(--color-border)'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                      priceChangeEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {priceChangeEnabled && (
+                <div className="border-t border-red-200/80 px-4 pb-4 pt-3">
+                  <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+                    <Field label={`Stara cena (precrtana, ${form.currency})`}>
+                      <Input
+                        data-testid="input-previous-price"
+                        className={inputCls}
+                        type="number"
+                        min={0}
+                        value={form.previousPrice ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          set('previousPrice')(raw === '' ? null : Number(raw));
+                        }}
+                        placeholder="7900"
+                      />
+                    </Field>
+                    <Field label={`Nova cena (crvena, ${form.currency})`}>
+                      <Input
+                        data-testid="input-new-price"
+                        className={inputCls}
+                        type="number"
+                        min={0}
+                        value={form.price || ''}
+                        onChange={(e) => set('price')(e.target.value === '' ? 0 : Number(e.target.value))}
+                        placeholder="7500"
+                      />
+                    </Field>
+                    <div
+                      data-testid="price-change-preview"
+                      className="rounded-xl border border-(--color-border) bg-white px-3.5 py-2.5"
+                    >
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-(--color-text-muted)">
+                        Pregled prikaza
+                      </p>
+                      {hasPriceChange({ price: form.price ?? 0, previousPrice: form.previousPrice }) ? (
+                        <div className="mt-1">
+                          <div className="text-xs font-semibold leading-tight text-(--color-text) line-through opacity-75">
+                            {formatPrice(form.previousPrice as number, form.currency)}
+                          </div>
+                          <div className="text-base font-black leading-tight text-red-600">
+                            {formatPrice(form.price ?? 0, form.currency)}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="mt-1 text-xs text-(--color-text-muted)">
+                          Unesite staru i novu cenu (različite vrednosti).
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <Field label="Naziv oglasa" required>
               <Input className={inputCls} value={form.title} onChange={e => set('title')(e.target.value)} placeholder="BMW X5 xDrive30d M Sport" />

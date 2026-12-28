@@ -3,6 +3,7 @@ import { Building2, Calendar, Camera, Fuel, Gauge, MapPin, Settings2, ShieldChec
 import { Vehicle } from '@/types/vehicle';
 import { Locale, TranslationKeys } from '@/lib/i18n';
 import { cn, formatMileage, formatPrice, formatVatMode } from '@/lib/utils';
+import { hasPriceChange } from '@/lib/vehicle-pricing';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 import PremiumVehiclePlaceholder from '@/components/vehicle/PremiumVehiclePlaceholder';
 import { getVehicleTrustBadges, TrustBadges } from '@/components/vehicle/TrustBadges';
@@ -206,9 +207,24 @@ export default function VehicleCard({
                 mobileCompact ? 'md:text-right' : 'min-[360px]:text-right'
               )}
             >
+              {hasPriceChange(vehicle) && (
+                <div
+                  data-testid="vehicle-previous-price"
+                  className={cn(
+                    'whitespace-nowrap font-semibold leading-tight text-[var(--color-text)] opacity-75 line-through',
+                    mobileCompact
+                      ? 'text-[11px] min-[390px]:text-[11.5px] md:text-xs'
+                      : 'text-xs'
+                  )}
+                >
+                  {formatPrice(vehicle.previousPrice as number, vehicle.currency)}
+                </div>
+              )}
               <div
+                data-testid={hasPriceChange(vehicle) ? 'vehicle-new-price' : undefined}
                 className={cn(
-                  'whitespace-nowrap font-black leading-tight text-[var(--accent-dark)]',
+                  'whitespace-nowrap font-black leading-tight',
+                  hasPriceChange(vehicle) ? 'text-red-600' : 'text-[var(--accent-dark)]',
                   mobileCompact
                     ? 'text-[14px] min-[390px]:text-[15px] md:text-base'
                     : 'text-[15px] min-[390px]:text-base'

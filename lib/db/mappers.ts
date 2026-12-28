@@ -22,6 +22,7 @@ import type { Dealer, DealerStatus, Vehicle, VehicleStatus, VatMode } from '@/ty
 import { sanitizeImageUrl } from '@/lib/utils';
 import { extractHomepageSortOrder } from '@/lib/homepage-order';
 import { hasSoldBadgeTag } from '@/lib/vehicle-badges';
+import { extractPreviousPrice } from '@/lib/vehicle-pricing';
 import type { Lead as AppLead, LeadStatus as AppLeadStatus, LeadIntent, PreferredContactChannel } from '@/types/lead';
 
 // ─── Vehicle status ────────────────────────────────────────────────────────────
@@ -144,6 +145,7 @@ export function toAppVehicle(
     year:          v.year,
     mileage:       v.mileage,
     price:         v.price,
+    previousPrice: extractPreviousPrice(v.tags),
     currency:      v.currency as Vehicle['currency'],
     vatMode:       toAppVatMode(v.vatMode),
     fuelType:      v.fuelType as Vehicle['fuelType'],

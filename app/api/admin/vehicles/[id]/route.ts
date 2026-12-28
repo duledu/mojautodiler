@@ -10,6 +10,7 @@ import {
   type VideoSyncInput,
 } from '@/lib/db/vehicles';
 import type { VehicleStatus } from '@/types/vehicle';
+import { normalizePreviousPrice } from '@/lib/vehicle-pricing';
 
 /** Prisma error code lives on the error as `.code`. */
 function prismaCode(err: unknown): string {
@@ -96,6 +97,7 @@ export async function PUT(
       ...(body.mileage      !== undefined && { mileage:        Number(body.mileage) }),
       ...(body.condition    !== undefined && { condition:      body.condition }),
       ...(body.price        !== undefined && { price:          Number(body.price) }),
+      ...(body.previousPrice !== undefined && { previousPrice: normalizePreviousPrice(body.previousPrice) }),
       ...(body.currency     !== undefined && { currency:       body.currency }),
       ...(body.vatMode      !== undefined && { vatMode:        body.vatMode }),
       ...(body.registration !== undefined && { registration:   body.registration?.trim() || null }),
